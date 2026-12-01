@@ -199,6 +199,10 @@ body.intro-on .bar,body.intro-on .side,body.intro-on .timebar,body.intro-on .com
   body.card-open .timebar,body.card-open .side{opacity:0;pointer-events:none}
 }
 @media (max-width:420px){.isteps span{font-size:.72rem}}
+/* modo embutido no simulador: só a maquete */
+body.embed .brand,body.embed .bar,body.embed .side,body.embed .card,body.embed .timebar,body.embed .hint,body.embed .intro{display:none !important}
+body.embed .compass,body.embed .tip,body.embed #labels > div:not(.lbl-sel){display:none !important}
+body.embed{touch-action:auto}
 </style>
 </head>
 <body class="intro-on">

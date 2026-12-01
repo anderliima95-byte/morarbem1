@@ -79,6 +79,14 @@ section{position:relative}
 .brand b{display:block;font-family:var(--display);font-weight:500;font-size:1.06rem;line-height:1.1}
 .brand small{display:block;font-size:.68rem;letter-spacing:.2em;text-transform:uppercase;color:var(--gold-2)}
 .top .btn{padding:.7em 1.2em;font-size:.86rem}
+.tnav{display:flex;align-items:center;gap:8px;margin-left:auto;margin-right:10px}
+.tlink{text-decoration:none;display:inline-flex;align-items:center;gap:7px;padding:.62em 1em;border-radius:999px;font-weight:700;font-size:.84rem;color:var(--on-dark);border:1px solid var(--line-dark);background:rgba(12,22,38,.35);backdrop-filter:blur(8px);transition:border-color .25s,background .25s,color .25s;white-space:nowrap}
+.tlink svg{width:16px;height:16px}
+.tlink:hover{border-color:var(--gold);color:var(--gold-2)}
+.tlink.gold{background:linear-gradient(135deg,var(--gold-2),var(--gold) 55%,var(--gold-deep));color:#1a1408;border-color:transparent}
+.tlink.gold:hover{color:#1a1408;box-shadow:0 8px 24px -10px rgba(201,164,106,.8)}
+@media (max-width:560px){.tnav{gap:6px;margin-right:6px}.tlink{padding:.6em .8em;font-size:.78rem}.tlink svg{display:none}}
+@media (max-width:480px){.top .brand span{display:none}}
 @media (max-width:560px){.top .btn span{display:none}.top .btn{padding:.7em}}
 
 /* Hero */
@@ -279,6 +287,16 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;bac
 @media (max-width:860px){.broker{grid-template-columns:1fr}.broker-photo{max-height:520px}}
 
 /* Formulário */
+.simcta{display:grid;grid-template-columns:1.05fr 1fr;gap:clamp(28px,5vw,64px);align-items:center}
+.simcta-card{position:relative;border-radius:24px;overflow:hidden;background:linear-gradient(160deg,var(--ink-3),var(--ink));color:var(--on-dark);padding:clamp(24px,3.5vw,40px);box-shadow:0 40px 80px -40px rgba(12,22,38,.6)}
+.simcta-card::before{content:"";position:absolute;right:-80px;top:-80px;width:280px;height:280px;background:radial-gradient(circle,rgba(227,201,149,.25),transparent 65%)}
+.simcta-card ol{list-style:none;display:grid;gap:14px;margin:6px 0 26px;counter-reset:p}
+.simcta-card li{display:grid;grid-template-columns:34px 1fr;gap:12px;align-items:start;counter-increment:p}
+.simcta-card li::before{content:counter(p);display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:rgba(227,201,149,.14);border:1px solid rgba(227,201,149,.45);color:var(--gold-2);font-weight:800}
+.simcta-card li b{display:block;font-family:var(--display);font-weight:700;font-size:1.06rem}
+.simcta-card li span{font-size:.88rem;color:var(--on-dark-muted)}
+.simcta-acts{display:flex;flex-wrap:wrap;gap:10px}
+@media (max-width:860px){.simcta{grid-template-columns:1fr}}
 .form-sec{background:radial-gradient(1200px 600px at 85% -10%,rgba(201,164,106,.16),transparent 60%),var(--sand)}
 .form-grid{display:grid;grid-template-columns:.9fr 1.1fr;gap:clamp(28px,6vw,80px);align-items:start}
 .why{display:grid;gap:14px;margin-top:28px}
@@ -382,6 +400,10 @@ footer b{color:var(--on-dark)}
       <img src="img/perfil.jpg" alt="">
       <span><b>Anderson Lima</b><small>Corretor de Imóveis</small></span>
     </a>
+    <nav class="tnav" aria-label="Atalhos">
+      <a class="tlink gold" href="simulador/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 11h2M12 11h2M16 11h0M8 15h2M12 15h2M8 18h2M12 18h4"/></svg>Simular</a>
+      <a class="tlink" href="maquete/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></svg>Mapa 3D</a>
+    </nav>
     <a class="btn btn-wa js-wa" href="#" target="_blank" rel="noopener" data-msg="Olá, Anderson! Vi a página do Morar Bem 1 e quero mais informações.">
       <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.5 14.4c-.3-.1-1.8-.9-2-1-.3-.1-.5-.1-.7.1-.2.3-.8 1-.9 1.2-.2.2-.3.2-.6.1-.3-.1-1.3-.5-2.4-1.5-.9-.8-1.5-1.8-1.7-2.1-.2-.3 0-.5.1-.6l.4-.5c.2-.2.2-.3.3-.5.1-.2 0-.4 0-.5l-.9-2.2c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.5s1.1 2.9 1.2 3.1c.1.2 2.1 3.2 5.1 4.5.7.3 1.3.5 1.7.6.7.2 1.4.2 1.9.1.6-.1 1.8-.7 2-1.4.2-.7.2-1.3.2-1.4-.1-.1-.3-.2-.6-.3zM12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2z"/></svg>
       <span>Falar no WhatsApp</span>
@@ -397,9 +419,9 @@ footer b{color:var(--on-dark)}
     <h1 class="js-split">Seu primeiro imóvel. Seu próximo <em>investimento.</em></h1>
     <p class="sub">Estúdios e apartamentos no <strong>Morar Bem 1</strong> a partir de <strong class="js-min-studio">R$ 159 mil</strong>, com academia, farmácia e comércio no térreo. Financiamento pelo <strong>Minha Casa Minha Vida</strong>, da Caixa.</p>
     <div class="ctas">
-      <a href="#simular" class="btn btn-gold">Fazer minha simulação gratuita
+      <a href="simulador/" class="btn btn-gold">Simular minha entrada
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
-      <a href="#galeria" class="btn btn-ghost">Ver o empreendimento</a>
+      <a href="maquete/" class="btn btn-ghost">Ver o mapa 3D</a>
     </div>
     <div class="hero-stats">
       <div><span>Estúdios a partir de</span><b class="js-min-studio-short">R$ 159 mil</b></div>
@@ -434,8 +456,8 @@ footer b{color:var(--on-dark)}
       </div>
       <div class="ocard rv" style="--d:.2s">
         <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 12v10H4V12M2 7h20v5H2zM12 22V7M12 7H7.5a2.5 2.5 0 1 1 0-5C11 2 12 7 12 7zM12 7h4.5a2.5 2.5 0 1 0 0-5C13 2 12 7 12 7z"/></svg></span>
-        <h3>Desconto que cresce com a sua entrada</h3>
-        <p>De 1% a 5% de desconto, podendo chegar a quase R$ 15 mil. Você escolhe a entrada que faz sentido para o seu momento.</p>
+        <h3>Desconto que cresce com o seu sinal</h3>
+        <p>De 1% a 5% de desconto, podendo chegar a quase R$ 15 mil. Quanto maior o sinal pago na assinatura, maior o desconto.</p>
       </div>
       <div class="ocard rv" style="--d:.3s">
         <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></span>
@@ -445,7 +467,7 @@ footer b{color:var(--on-dark)}
       <div class="ocard rv" style="--d:.4s">
         <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span>
         <h3>Simulação feita para você</h3>
-        <p>Com base no seu perfil, o Anderson apresenta as unidades e o plano de pagamento ideais para você morar ou investir.</p>
+        <p>No simulador você escolhe a unidade e vê cada parcela. Depois o Anderson confere tudo e ajusta o plano ideal para você morar ou investir.</p>
       </div>
     </div>
   </div>
@@ -470,7 +492,7 @@ footer b{color:var(--on-dark)}
             <li>Financiamento pelo Minha Casa Minha Vida, com uso do FGTS</li>
             <li>Garagem com estrutura pronta para carro elétrico*</li>
           </ul>
-          <a href="#simular" class="btn btn-gold js-pick" data-goal="Morar">Quero morar</a>
+          <a href="simulador/" class="btn btn-gold js-sim-e">Quero morar</a>
         </div>
       </article>
       <article class="path rv" style="--d:.2s">
@@ -484,7 +506,7 @@ footer b{color:var(--on-dark)}
             <li>Compra na planta, com preço de lançamento, pagando durante a obra</li>
             <li>Imóvel é patrimônio: diversifica sua renda com algo que você pode ver e usar</li>
           </ul>
-          <a href="#simular" class="btn btn-gold js-pick" data-goal="Investir">Quero investir</a>
+          <a href="simulador/" class="btn btn-gold js-sim-e">Quero investir</a>
         </div>
       </article>
     </div>
@@ -544,7 +566,7 @@ footer b{color:var(--on-dark)}
           <div><dt>Garagem</dt><dd>Vaga avulsa opcional (13,5 m²)</dd></div>
         </dl>
         <p class="ideal"><b>Ideal para:</b> quem vai morar sozinho ou a dois, e para quem quer começar a investir em imóveis com um valor de entrada mais acessível.</p>
-        <a href="#simular" class="btn btn-gold">Simular um estúdio</a>
+        <a href="simulador/" class="btn btn-gold js-sim-e">Simular um estúdio</a>
       </div>
     </div>
 
@@ -564,7 +586,7 @@ footer b{color:var(--on-dark)}
           <div><dt>Garagem</dt><dd>Inclusa, com estrutura para carro elétrico*</dd></div>
         </dl>
         <p class="ideal"><b>Ideal para:</b> famílias e casais que querem espaço para crescer, com garagem já inclusa.</p>
-        <a href="#simular" class="btn btn-gold">Simular um apartamento</a>
+        <a href="simulador/" class="btn btn-gold js-sim-a">Simular um apartamento</a>
       </div>
     </div>
   </div>
@@ -600,16 +622,16 @@ footer b{color:var(--on-dark)}
   <div class="wrap sim">
     <div>
       <span class="eyebrow rv">Desconto progressivo</span>
-      <h2 class="rv" style="--d:.1s">Quanto maior a entrada, <em>maior o desconto.</em></h2>
-      <p class="lead rv" style="--d:.2s">Escolha uma unidade disponível e arraste para ver quanto você economiza com a condição especial de lançamento. É uma prévia: a simulação completa, com entrada e parcelas, o Anderson monta para o seu perfil.</p>
-      <div class="rv" style="--d:.3s;margin-top:28px"><a href="#simular" class="btn btn-gold">Quero minha simulação completa</a></div>
+      <h2 class="rv" style="--d:.1s">Quanto maior o sinal, <em>maior o desconto.</em></h2>
+      <p class="lead rv" style="--d:.2s">Escolha uma unidade disponível e arraste para ver quanto você economiza com a condição especial de lançamento. Quer ver o sinal, cada parcela da obra e o saldo para financiar? Abra o simulador completo e veja a sua unidade na maquete 3D.</p>
+      <div class="rv" style="--d:.3s;margin-top:28px;display:flex;gap:12px;flex-wrap:wrap"><a href="simulador/" class="btn btn-gold" id="toSim">Abrir o simulador completo</a><a href="#" class="btn btn-ghost js-wa" target="_blank" rel="noopener" data-msg="Olá, Anderson! Vi o desconto progressivo do Morar Bem 1 e quero conversar.">Falar com o Anderson</a></div>
     </div>
     <div class="sim-card rv" style="--d:.15s">
       <label class="field-l" for="simUnit">Unidade</label>
       <select id="simUnit"></select>
       <div class="range-wrap">
-        <div class="range-top"><span class="field-l" style="margin:0">Sua entrada</span><output id="simEntOut">R$ 40.000</output></div>
-        <input type="range" id="simEnt" min="10000" max="150000" step="1000" value="40000" aria-label="Valor da entrada">
+        <div class="range-top"><span class="field-l" style="margin:0">Seu sinal no ato</span><output id="simEntOut">R$ 40.000</output></div>
+        <input type="range" id="simEnt" min="10000" max="150000" step="1000" value="40000" aria-label="Valor do sinal">
         <div class="tiers" id="simTiers"><span>0%</span><span>1%</span><span>2%</span><span>3%</span><span>4%</span><span>5%</span></div>
       </div>
       <div class="sim-out">
@@ -617,10 +639,10 @@ footer b{color:var(--on-dark)}
         <div><small>Desconto</small><b id="simPct">—</b></div>
         <div class="hl"><small>Você economiza</small><b id="simSave">—</b></div>
         <div><small>Valor com desconto</small><b id="simFinal">—</b></div>
-        <div><small>Saldo após a entrada</small><b id="simRest">—</b></div>
+        <div><small>Saldo após o sinal</small><b id="simRest">—</b></div>
         <div class="full"><small>Entrega prevista</small><b id="simEtapa">—</b></div>
       </div>
-      <p class="sim-foot">Faixas de entrada: até R$ 20 mil 0%; R$ 21–40 mil 1%; R$ 41–60 mil 2%; R$ 61–80 mil 3%; R$ 81–100 mil 4%; R$ 101 mil ou mais 5%. Condição especial de lançamento, sujeita à disponibilidade e à confirmação da construtora.</p>
+      <p class="sim-foot">Faixas de sinal (pago na assinatura): até R$ 20 mil 0%; R$ 21–40 mil 1%; R$ 41–60 mil 2%; R$ 61–80 mil 3%; R$ 81–100 mil 4%; R$ 101 mil ou mais 5%, sobre o valor do imóvel. Condição especial para as primeiras 20 unidades, sujeita à disponibilidade das unidades.</p>
     </div>
   </div>
 </section>
@@ -664,9 +686,9 @@ footer b{color:var(--on-dark)}
       <h2 class="rv" style="--d:.1s">Você não compra sozinho. <em>Eu vou junto.</em></h2>
       <p class="lead rv" style="--d:.2s">Sou o Anderson Lima, corretor do Morar Bem 1. Meu trabalho é encontrar a unidade e a forma de pagamento ideais para o seu momento, com transparência do primeiro contato até a entrega das chaves.</p>
       <ol class="steps">
-        <li class="rv" style="--d:.1s"><div><b>Você me conta o seu objetivo</b><span>Morar ou investir. Leva 1 minuto, no formulário abaixo.</span></div></li>
-        <li class="rv" style="--d:.2s"><div><b>Eu monto a sua simulação</b><span>Unidades, entrada, desconto e parcelas que fazem sentido para você.</span></div></li>
-        <li class="rv" style="--d:.3s"><div><b>Te acompanho até a assinatura</b><span>Tiro todas as dúvidas pelo WhatsApp, do primeiro contato às chaves.</span></div></li>
+        <li class="rv" style="--d:.1s"><div><b>Você simula a sua entrada</b><span>Escolhe a unidade e vê sinal, parcelas e saldo na hora.</span></div></li>
+        <li class="rv" style="--d:.2s"><div><b>Eu monto a sua proposta</b><span>Ajusto unidade, desconto e pagamento ao seu perfil e cuido de toda a análise na Caixa.</span></div></li>
+        <li class="rv" style="--d:.3s"><div><b>Eu resolvo até a assinatura</b><span>Contrato, documentos e financiamento comigo, pelo WhatsApp, até a entrega das chaves.</span></div></li>
       </ol>
       <div class="socials rv" style="--d:.4s">
         <a class="btn btn-wa js-wa" href="#" target="_blank" rel="noopener" data-msg="Olá, Anderson! Vi a página do Morar Bem 1 e quero conversar.">
@@ -682,118 +704,28 @@ footer b{color:var(--on-dark)}
 
 <!-- ============ FORMULÁRIO ============ -->
 <section class="sec form-sec" id="simular">
-  <div class="wrap form-grid">
+  <div class="wrap simcta">
     <div>
-      <span class="eyebrow rv">Simulação gratuita</span>
-      <h2 class="rv" style="--d:.1s">Faça sua simulação <em>gratuita.</em></h2>
-      <p class="lead rv" style="--d:.2s">Responda 3 perguntas rápidas e receba no seu WhatsApp as unidades e a condição de pagamento ideais para o seu perfil.</p>
+      <span class="eyebrow rv">Simulador de entrada</span>
+      <h2 class="rv" style="--d:.1s">Simule a sua entrada <em>em 1 minuto.</em></h2>
+      <p class="lead rv" style="--d:.2s">Escolha a unidade no espelho do prédio, arraste para definir o sinal e a entrada e veja na hora cada parcela da obra e o saldo para financiar pela Caixa. Depois eu preparo a sua proposta personalizada e te envio pelo WhatsApp.</p>
       <div class="why">
-        <div class="rv" style="--d:.25s"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12l5 5L20 7"/></svg><span><b>Sem compromisso:</b> você recebe a simulação e decide com calma.</span></div>
-        <div class="rv" style="--d:.3s"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12l5 5L20 7"/></svg><span><b>Personalizada:</b> entrada, desconto e parcelas pensados para o seu planejamento.</span></div>
-        <div class="rv" style="--d:.35s"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12l5 5L20 7"/></svg><span><b>Resposta rápida</b> pelo WhatsApp, direto comigo.</span></div>
+        <div class="rv" style="--d:.25s"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12l5 5L20 7"/></svg><span><b>Valores reais:</b> preço de tabela, desconto progressivo e parcelas com datas.</span></div>
+        <div class="rv" style="--d:.3s"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12l5 5L20 7"/></svg><span><b>Duas formas de pagar:</b> financiamento pela Caixa ou parcelado direto conosco, sem banco.</span></div>
+        <div class="rv" style="--d:.35s"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12l5 5L20 7"/></svg><span><b>Sem compromisso:</b> você recebe a proposta em PDF e decide com calma.</span></div>
       </div>
     </div>
-
-    <div class="fcard rv" style="--d:.1s">
-      <form id="leadForm" novalidate>
-        <div class="prog" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i></div>
-
-        <!-- Passo 1 -->
-        <div class="fstep on" data-step="1">
-          <h3>Qual é o seu objetivo?</h3>
-          <p>Assim eu já separo as unidades certas para você.</p>
-          <fieldset class="q">
-            <legend class="sr-only" style="position:absolute;left:-9999px">Objetivo</legend>
-            <div class="chips two">
-              <label class="chip"><input type="radio" name="objetivo" value="Morar"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Morar<em>meu primeiro imóvel</em></span></label>
-              <label class="chip"><input type="radio" name="objetivo" value="Investir"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"/></svg>Investir<em>alugar ou valorizar</em></span></label>
-            </div>
-          </fieldset>
-          <span class="err" data-err="objetivo"></span>
-          <div class="factions"><button type="button" class="btn btn-gold js-next">Continuar</button></div>
-        </div>
-
-        <!-- Passo 2 -->
-        <div class="fstep" data-step="2">
-          <h3>Qual é a sua renda familiar mensal?</h3>
-          <p>Com essa informação eu monto uma simulação realista para você. Pode somar a renda de quem vai comprar junto.</p>
-          <fieldset class="q">
-            <legend style="position:absolute;left:-9999px">Renda familiar mensal</legend>
-            <div class="chips">
-              <label class="chip"><input type="radio" name="renda" value="Até R$ 3 mil"><span>Até R$ 3 mil</span></label>
-              <label class="chip"><input type="radio" name="renda" value="R$ 3 a 5 mil"><span>R$ 3 a 5 mil</span></label>
-              <label class="chip"><input type="radio" name="renda" value="R$ 5 a 8 mil"><span>R$ 5 a 8 mil</span></label>
-              <label class="chip"><input type="radio" name="renda" value="R$ 8 a 12 mil"><span>R$ 8 a 12 mil</span></label>
-              <label class="chip"><input type="radio" name="renda" value="Acima de R$ 12 mil"><span>Acima de R$ 12 mil</span></label>
-            </div>
-          </fieldset>
-          <span class="err" data-err="renda"></span>
-          <fieldset class="q">
-            <legend>Tem algum valor para dar de entrada? <small>(opcional)</small></legend>
-            <div class="chips">
-              <label class="chip"><input type="radio" name="entrada" value="Ainda não"><span>Ainda não</span></label>
-              <label class="chip"><input type="radio" name="entrada" value="Até R$ 20 mil"><span>Até R$ 20 mil</span></label>
-              <label class="chip"><input type="radio" name="entrada" value="R$ 20 a 60 mil"><span>R$ 20 a 60 mil</span></label>
-              <label class="chip"><input type="radio" name="entrada" value="Acima de R$ 60 mil"><span>Acima de R$ 60 mil</span></label>
-            </div>
-          </fieldset>
-          <div class="factions"><button type="button" class="back js-prev">Voltar</button><button type="button" class="btn btn-gold js-next">Continuar</button></div>
-        </div>
-
-        <!-- Passo 3 -->
-        <div class="fstep" data-step="3">
-          <h3>Para onde eu envio sua simulação?</h3>
-          <p>Eu te chamo no WhatsApp com as melhores opções para o seu perfil.</p>
-          <div class="q">
-            <label for="fNome">Seu nome</label>
-            <input class="inp" id="fNome" name="nome" autocomplete="name" placeholder="Como posso te chamar?">
-            <span class="err" data-err="nome"></span>
-          </div>
-          <div class="q">
-            <label for="fWa">WhatsApp com DDD</label>
-            <input class="inp" id="fWa" name="whatsapp" type="tel" inputmode="numeric" autocomplete="tel-national" placeholder="(00) 00000-0000">
-            <span class="err" data-err="whatsapp"></span>
-          </div>
-          <div class="hp" aria-hidden="true"><label>Não preencha <input name="website" tabindex="-1" autocomplete="off"></label></div>
-          <label class="consent"><input type="checkbox" name="consent" id="fConsent"><span>Autorizo o corretor Anderson Lima a entrar em contato pelo WhatsApp sobre o Morar Bem 1. Meus dados não serão compartilhados com terceiros.</span></label>
-          <span class="err" data-err="consent" style="margin-top:-16px;margin-bottom:12px"></span>
-          <div class="factions"><button type="button" class="back js-prev">Voltar</button><button type="submit" class="btn btn-gold" id="fSend">Quero minha simulação</button></div>
-          <p class="secure"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Seus dados ficam protegidos e só são usados para o seu atendimento.</p>
-        </div>
-
-        <!-- Passo 4: dados para a simulação na Caixa -->
-        <div class="fstep" data-step="4">
-          <span class="saved"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12l5 5L20 7"/></svg>Contato recebido</span>
-          <h3>Agilize sua simulação na Caixa</h3>
-          <p>Para simular o financiamento pelo Minha Casa Minha Vida, a Caixa pede o CPF e a data de nascimento de quem vai comprar. Com eles, eu já te envio os valores reais.</p>
-          <div class="q">
-            <label for="fCpf">CPF</label>
-            <input class="inp" id="fCpf" name="cpf" type="text" inputmode="numeric" autocomplete="off" placeholder="000.000.000-00">
-            <span class="err" data-err="cpf"></span>
-          </div>
-          <div class="q">
-            <label for="fNasc">Data de nascimento</label>
-            <input class="inp" id="fNasc" name="nascimento" type="text" inputmode="numeric" autocomplete="bday" placeholder="dd/mm/aaaa">
-            <span class="err" data-err="nascimento"></span>
-          </div>
-          <label class="consent"><input type="checkbox" id="fConsent2"><span>Autorizo o uso do meu CPF e da minha data de nascimento exclusivamente para a simulação de financiamento do Morar Bem 1 junto à Caixa.</span></label>
-          <span class="err" data-err="consent2" style="margin-top:-16px;margin-bottom:12px"></span>
-          <div class="factions"><button type="button" class="back js-skip">Pular</button><button type="button" class="btn btn-gold" id="fSend2">Enviar para simulação</button></div>
-          <p class="secure"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Seus dados são usados só para a simulação e não são compartilhados com terceiros.</p>
-        </div>
-
-        <!-- Sucesso -->
-        <div class="fstep" data-step="5">
-          <div class="done">
-            <svg class="check" viewBox="0 0 84 84" aria-hidden="true"><circle cx="42" cy="42" r="38"/><path d="M27 43l10 10 20-21"/></svg>
-            <h3>Pronto, <span id="doneName">tudo certo</span>!</h3>
-            <p id="doneTxt">Recebi seus dados e já vou preparar a sua simulação. Quer adiantar? Me chame agora no WhatsApp.</p>
-            <a class="btn btn-wa" id="doneWa" href="#" target="_blank" rel="noopener">
-              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.5 14.4c-.3-.1-1.8-.9-2-1-.3-.1-.5-.1-.7.1-.2.3-.8 1-.9 1.2-.2.2-.3.2-.6.1-.3-.1-1.3-.5-2.4-1.5-.9-.8-1.5-1.8-1.7-2.1-.2-.3 0-.5.1-.6l.4-.5c.2-.2.2-.3.3-.5.1-.2 0-.4 0-.5l-.9-2.2c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.5s1.1 2.9 1.2 3.1c.1.2 2.1 3.2 5.1 4.5.7.3 1.3.5 1.7.6.7.2 1.4.2 1.9.1.6-.1 1.8-.7 2-1.4.2-.7.2-1.3.2-1.4-.1-.1-.3-.2-.6-.3zM12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2z"/></svg>
-              Falar com o Anderson agora</a>
-          </div>
-        </div>
-      </form>
+    <div class="simcta-card rv" style="--d:.1s">
+      <ol>
+        <li><span><b>Escolha a unidade</b><span>Bloco, andar e posição, vendo a sua janela na maquete.</span></span></li>
+        <li><span><b>Defina sinal e entrada</b><span>Barras de arrastar, sem risco de errar os valores.</span></span></li>
+        <li><span><b>Receba a simulação</b><span>Parcelas, datas e saldo no seu WhatsApp.</span></span></li>
+      </ol>
+      <div class="simcta-acts">
+        <a href="simulador/" class="btn btn-gold">Abrir o simulador
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        <a href="maquete/" class="btn btn-ghost">Ver o mapa 3D</a>
+      </div>
     </div>
   </div>
 </section>
@@ -808,13 +740,13 @@ footer b{color:var(--on-dark)}
     <div class="faq">
       <details class="rv"><summary>Qual renda preciso para comprar?</summary><div class="ans">Depende da unidade escolhida, da entrada e da forma de pagamento. O Morar Bem 1 tem opções acessíveis justamente para quem está comprando o primeiro imóvel. Na simulação, eu mostro as alternativas ideais para o seu perfil.</div></details>
       <details class="rv"><summary>Posso financiar pelo Minha Casa Minha Vida?</summary><div class="ans">Sim. O Morar Bem 1 é financiado pela Caixa dentro do programa Minha Casa Minha Vida. Conforme a sua renda e o seu perfil, você pode ter juros reduzidos, usar o FGTS e receber subsídio do governo. Na simulação, eu verifico em qual faixa você se encaixa.</div></details>
-      <details class="rv"><summary>Quanto preciso de entrada?</summary><div class="ans">Depende da unidade e do plano de pagamento. Existe condição para entradas menores, e quanto maior a entrada, maior o desconto: de 1% (a partir de R$ 21 mil) até 5% (a partir de R$ 101 mil).</div></details>
+      <details class="rv"><summary>Quanto preciso de entrada?</summary><div class="ans">Depende da unidade e do plano de pagamento. A entrada mínima é de 20%, com sinal a partir de R$ 10 mil e o restante parcelado durante a obra. Quanto maior o sinal pago na assinatura, maior o desconto: de 1% (sinal a partir de R$ 21 mil) até 5% (a partir de R$ 101 mil).</div></details>
       <details class="rv"><summary>Quando o empreendimento fica pronto?</summary><div class="ans">O Morar Bem 1 será entregue em duas etapas: a 1ª etapa (blocos A, B, C e D) com entrega prevista para março de 2028, e a 2ª etapa (blocos E, F, G e H) para março de 2029. Durante a obra você vai pagando conforme a condição comercial.</div></details>
       <details class="rv"><summary>Os estúdios têm garagem?</summary><div class="ans">Os apartamentos de 2 quartos já incluem garagem. Para os estúdios existem vagas avulsas de 13,5 m², vendidas à parte. Pergunte a disponibilidade.</div></details>
       <details class="rv"><summary>Vale a pena comprar para alugar?</summary><div class="ans">Estúdios compactos em prédios com comércio no térreo costumam ter boa procura para locação. Na simulação, eu te mostro os números da unidade e conversamos sobre o seu objetivo, sem promessa de rentabilidade.</div></details>
-      <details class="rv"><summary>Quem é a construtora?</summary><div class="ans">O Morar Bem 1 é uma realização da 3A Empreendimentos. Eu sou corretor e faço todo o seu atendimento, da simulação à assinatura.</div></details>
+      <details class="rv"><summary>Quem é a construtora?</summary><div class="ans">O Morar Bem 1 é uma realização da 3A Empreendimentos, e eu sou corretor credenciado do empreendimento. Toda a negociação passa por mim: escolha da unidade, desconto, contrato e financiamento na Caixa. Você tem um único contato do início ao fim.</div></details>
     </div>
-    <div style="text-align:center;margin-top:48px" class="rv"><a href="#simular" class="btn btn-gold">Fazer minha simulação gratuita</a></div>
+    <div style="text-align:center;margin-top:48px" class="rv"><a href="simulador/" class="btn btn-gold">Simular minha entrada</a></div>
   </div>
 </section>
 
@@ -831,12 +763,12 @@ footer b{color:var(--on-dark)}
         <p>Realização: 3A Empreendimentos</p>
       </div>
     </div>
-    <p class="legal">Material de divulgação produzido pelo corretor Anderson Lima. Imagens meramente ilustrativas; mobiliário, equipamentos e revestimentos não fazem parte do contrato. Valores conforme tabela de <span class="js-table-date">novembro/2026</span>, sujeitos a alteração e à disponibilidade sem aviso prévio. Condições de desconto válidas para as unidades da campanha de lançamento, sujeitas à confirmação da construtora. Financiamento sujeito à análise de crédito e às regras do programa Minha Casa Minha Vida/Caixa. Entregas previstas: 1ª etapa (blocos A–D) em março de 2028 e 2ª etapa (blocos E–H) em março de 2029.</p>
+    <p class="legal">Material de divulgação produzido pelo corretor Anderson Lima. Imagens meramente ilustrativas; mobiliário, equipamentos e revestimentos não fazem parte do contrato. Valores conforme tabela de <span class="js-table-date">novembro/2026</span>, sujeitos a alteração e à disponibilidade sem aviso prévio. Condições de desconto válidas enquanto houver unidades disponíveis na campanha. Financiamento sujeito à análise de crédito e às regras do programa Minha Casa Minha Vida/Caixa. Entregas previstas: 1ª etapa (blocos A–D) em março de 2028 e 2ª etapa (blocos E–H) em março de 2029.</p>
   </div>
 </footer>
 
 <div class="sticky" id="sticky">
-  <a href="#simular" class="btn btn-gold">Fazer simulação gratuita</a>
+  <a href="simulador/" class="btn btn-gold">Simular minha entrada</a>
   <a href="#" class="btn btn-wa js-wa" target="_blank" rel="noopener" aria-label="Falar no WhatsApp" data-msg="Olá, Anderson! Vi a página do Morar Bem 1 e quero mais informações.">
     <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style="width:26px;height:26px"><path d="M17.5 14.4c-.3-.1-1.8-.9-2-1-.3-.1-.5-.1-.7.1-.2.3-.8 1-.9 1.2-.2.2-.3.2-.6.1-.3-.1-1.3-.5-2.4-1.5-.9-.8-1.5-1.8-1.7-2.1-.2-.3 0-.5.1-.6l.4-.5c.2-.2.2-.3.3-.5.1-.2 0-.4 0-.5l-.9-2.2c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.5s1.1 2.9 1.2 3.1c.1.2 2.1 3.2 5.1 4.5.7.3 1.3.5 1.7.6.7.2 1.4.2 1.9.1.6-.1 1.8-.7 2-1.4.2-.7.2-1.3.2-1.4-.1-.1-.3-.2-.6-.3zM12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2z"/></svg></a>
 </div>
@@ -1013,130 +945,18 @@ const sim = () => {
   tween($("#simRest"), Math.max(0, fin - ent), brl);
 };
 sel.onchange = sim; rng.oninput = sim; sim();
+const toSim = () => { const a = $("#toSim"); if (a) a.href = `simulador/?unidade=${sel.value}`; };
+sel.addEventListener("change", toSim); toSim();
 
-/* ---------- Formulário em etapas ---------- */
-const form = $("#leadForm");
-let cur = 1;
-const show = n => {
-  cur = n;
-  $$(".fstep", form).forEach(s => s.classList.toggle("on", +s.dataset.step === n));
-  $$(".prog i", form).forEach((b, i) => b.classList.toggle("on", i < Math.min(n, 4)));
-  if (n === 5) $(".prog", form).style.display = "none";
-  const r = form.getBoundingClientRect();
-  if (r.top < 0) form.closest(".fcard").scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
-};
-const setErr = (k, msg) => { const e = $(`[data-err="${k}"]`, form); if (e) e.textContent = msg || ""; };
-const val = k => (new FormData(form).get(k) || "").toString().trim();
-const digits = s => s.replace(/\D/g, "");
-const validate = n => {
-  let ok = true;
-  if (n === 1) { const v = val("objetivo"); setErr("objetivo", v ? "" : "Escolha uma opção para continuar."); ok = !!v; }
-  if (n === 2) { const v = val("renda"); setErr("renda", v ? "" : "Escolha a faixa mais próxima. Não precisa ser exato."); ok = !!v; }
-  if (n === 3) {
-    const nome = val("nome"), wa = digits(val("whatsapp"));
-    const nOk = nome.length >= 2, wOk = wa.length === 10 || wa.length === 11;
-    setErr("nome", nOk ? "" : "Digite seu nome."); $("#fNome").classList.toggle("bad", !nOk);
-    setErr("whatsapp", wOk ? "" : "Digite o WhatsApp com DDD, ex.: (93) 98130-7082."); $("#fWa").classList.toggle("bad", !wOk);
-    const cOk = $("#fConsent").checked; setErr("consent", cOk ? "" : "Marque a autorização para eu poder te chamar.");
-    ok = nOk && wOk && cOk;
-  }
-  return ok;
-};
-$$(".js-next", form).forEach(b => b.onclick = () => { if (validate(cur)) show(cur + 1); });
-$$(".js-prev", form).forEach(b => b.onclick = () => show(cur - 1));
-// avança sozinho ao escolher o objetivo
-$$('input[name="objetivo"]', form).forEach(r => r.addEventListener("change", () => { setErr("objetivo", ""); setTimeout(() => cur === 1 && show(2), 280); }));
-$$('input[name="renda"]', form).forEach(r => r.addEventListener("change", () => setErr("renda", "")));
-// botões "Quero morar / Quero investir" já marcam a opção
-$$(".js-pick").forEach(a => a.addEventListener("click", () => { const r = $(`input[name="objetivo"][value="${a.dataset.goal}"]`); if (r) { r.checked = true; show(2); } }));
-// máscara do WhatsApp
-$("#fWa").addEventListener("input", e => {
-  let d = digits(e.target.value).slice(0, 11);
-  if (d.length > 6) e.target.value = `(${d.slice(0, 2)}) ${d.length === 11 ? d.slice(2, 7) + "-" + d.slice(7) : d.slice(2, 6) + "-" + d.slice(6)}`;
-  else if (d.length > 2) e.target.value = `(${d.slice(0, 2)}) ${d.slice(2)}`;
-  else e.target.value = d;
-});
-// máscaras de CPF e data de nascimento
-$("#fCpf").addEventListener("input", e => {
-  const d = digits(e.target.value).slice(0, 11);
-  e.target.value = d.replace(/^(\d{3})(\d)/, "$1.$2").replace(/^(\d{3})\.(\d{3})(\d)/, "$1.$2.$3").replace(/\.(\d{3})(\d{1,2})$/, ".$1-$2");
-});
-$("#fNasc").addEventListener("input", e => {
-  const d = digits(e.target.value).slice(0, 8);
-  e.target.value = d.length > 4 ? `${d.slice(0, 2)}/${d.slice(2, 4)}/${d.slice(4)}` : d.length > 2 ? `${d.slice(0, 2)}/${d.slice(2)}` : d;
-});
-const cpfValido = c => {
-  c = digits(c);
-  if (c.length !== 11 || /^(\d)\1{10}$/.test(c)) return false;
-  for (const t of [9, 10]) {
-    let s = 0;
-    for (let i = 0; i < t; i++) s += +c[i] * (t + 1 - i);
-    if (((s * 10) % 11) % 10 !== +c[t]) return false;
-  }
-  return true;
-};
-const idadeDe = txt => {
-  const m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(txt); if (!m) return -1;
-  const [d, mo, y] = [+m[1], +m[2], +m[3]], dt = new Date(y, mo - 1, d);
-  if (dt.getFullYear() !== y || dt.getMonth() !== mo - 1 || dt.getDate() !== d) return -1;
-  const hoje = new Date(); let idade = hoje.getFullYear() - y;
-  if (hoje < new Date(hoje.getFullYear(), mo - 1, d)) idade--;
-  return idade;
-};
-
-// origem do anúncio (UTM)
-const qs = new URLSearchParams(location.search);
-const enviar = async data => {
-  try {
-    if (CONFIG.SHEETS_URL) await fetch(CONFIG.SHEETS_URL, { method: "POST", mode: "no-cors", body: new URLSearchParams(data) });
-    else console.warn("SHEETS_URL não configurado: dados não salvos na planilha.", data);
-  } catch (err) { console.error(err); }
-};
-let lead = null;
-const finalizar = comCaixa => {
-  $("#doneName").textContent = lead.nome.split(" ")[0];
-  $("#doneTxt").textContent = comCaixa
-    ? "Recebi seus dados e já vou preparar a sua simulação na Caixa. Quer adiantar? Me chame agora no WhatsApp."
-    : "Recebi seu contato e já vou preparar a sua simulação. Quer adiantar? Me chame agora no WhatsApp.";
-  $("#doneWa").href = waLink(`Olá, Anderson! Sou ${lead.nome}. Acabei de pedir minha simulação do Morar Bem 1.\nObjetivo: ${lead.objetivo}\nRenda familiar: ${lead.renda}\nEntrada: ${lead.entrada}` + (comCaixa ? "\nJá enviei CPF e data de nascimento pelo formulário." : ""));
-  show(5);
-};
-
-// passo 3: salva o contato na planilha
-form.addEventListener("submit", async e => {
-  e.preventDefault();
-  if (cur !== 3 || !validate(3)) return;
-  if (val("website")) return; // robô
-  const btn = $("#fSend"); btn.disabled = true; btn.textContent = "Enviando…";
-  lead = {
-    id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7),
-    nome: val("nome"), whatsapp: $("#fWa").value, renda: val("renda"), objetivo: val("objetivo"),
-    entrada: val("entrada") || "Não informado",
-    utm_source: qs.get("utm_source") || "", utm_medium: qs.get("utm_medium") || "", utm_campaign: qs.get("utm_campaign") || "",
-    pagina: location.href.split("?")[0]
-  };
-  await enviar(lead);
-  if (window.fbq) fbq("track", "Lead");
-  if (window.gtag) gtag("event", "generate_lead");
-  show(4);
-  setTimeout(() => $("#fCpf").focus({ preventScroll: true }), 400);
-});
-
-// passo 4: CPF e data de nascimento para a simulação na Caixa
-$("#fSend2").addEventListener("click", async () => {
-  const cpf = $("#fCpf").value, nasc = $("#fNasc").value, idade = idadeDe(nasc);
-  const cOk = cpfValido(cpf), nOk = idade >= 18 && idade <= 100, aOk = $("#fConsent2").checked;
-  setErr("cpf", cOk ? "" : "Confira o CPF: ele precisa ter 11 números válidos."); $("#fCpf").classList.toggle("bad", !cOk);
-  setErr("nascimento", nOk ? "" : idade >= 0 && idade < 18 ? "Para financiar, o comprador precisa ter 18 anos ou mais." : "Confira a data de nascimento (dia/mês/ano).");
-  $("#fNasc").classList.toggle("bad", !nOk);
-  setErr("consent2", aOk ? "" : "Marque a autorização para usarmos esses dados na simulação.");
-  if (!(cOk && nOk && aOk)) return;
-  const btn = $("#fSend2"); btn.disabled = true; btn.textContent = "Enviando…";
-  await enviar({ acao: "complemento", id: lead.id, cpf, nascimento: nasc });
-  if (window.fbq) fbq("track", "CompleteRegistration");
-  finalizar(true);
-});
-$(".js-skip").addEventListener("click", () => finalizar(false));
+/* ---------- Simulador completo (substitui o formulário antigo) ---------- */
+// links antigos (?unidade=X#simular, usados pela maquete e anúncios) abrem o simulador já na unidade
+{
+  const u = (new URLSearchParams(location.search).get("unidade") || "").toUpperCase();
+  if (location.hash === "#simular" && U.some(x => x.u === u)) location.replace(`simulador/?unidade=${u}`);
+}
+const cheapest = list => avail(list).slice().sort((a, b) => a.p - b.p)[0];
+$$(".js-sim-e").forEach(a => { const c = cheapest(studios); if (c) a.href = `simulador/?unidade=${c.u}`; });
+$$(".js-sim-a").forEach(a => { const c = cheapest(aptos); if (c) a.href = `simulador/?unidade=${c.u}`; });
 </script>
 </body>
 </html>

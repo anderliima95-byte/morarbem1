@@ -1,0 +1,469 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Simulador de pagamento | Morar Bem 1</title>
+<meta name="description" content="Escolha sua unidade no Morar Bem 1 e simule o sinal, as parcelas durante a obra e o saldo para financiar pelo Minha Casa Minha Vida. Com o corretor Anderson Lima.">
+<meta property="og:title" content="Morar Bem 1: simule o pagamento da sua unidade">
+<meta property="og:description" content="Escolha sua unidade na maquete 3D e simule sinal, parcelas e saldo para o banco.">
+<meta property="og:image" content="https://anderliima95-byte.github.io/morarbem1/img/vista-superior.jpg">
+<meta name="theme-color" content="#0c1626">
+<link rel="icon" type="image/jpeg" href="../img/perfil.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Instrument+Serif:ital@0;1&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#0c1626; --ink-2:#13223a; --ink-3:#1c2f4d; --glass:rgba(12,22,38,.72);
+  --txt:#f4efe6; --mut:rgba(244,239,230,.64); --line:rgba(244,239,230,.13);
+  --gold:#c9a46a; --gold-2:#e3c995; --gold-deep:#a8844a; --wa:#25d366; --ok:#7fd6a3; --so:#8a94a6;
+  --display:"Bricolage Grotesque",Manrope,system-ui,sans-serif; --accent:"Instrument Serif",Georgia,serif;
+  --sans:Manrope,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --r:18px; --r-sm:12px; --ease:cubic-bezier(.2,.7,.1,1);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--ink)}
+body{background:radial-gradient(1200px 700px at 30% 10%,#1a2c4a 0%,var(--ink) 60%) fixed;color:var(--txt);font-family:var(--sans);-webkit-font-smoothing:antialiased;min-height:100vh}
+button,select,input{font:inherit;color:inherit}
+button{background:none;border:0;cursor:pointer}
+a{color:inherit;text-decoration:none}
+.sr{position:absolute;left:-9999px}
+
+/* topo */
+.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px clamp(14px,3vw,28px);background:rgba(12,22,38,.82);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.brand img{width:40px;height:40px;border-radius:50%;object-fit:cover;border:1px solid var(--gold)}
+.brand b{display:block;font-family:var(--display);font-weight:800;letter-spacing:-.03em;font-size:1.08rem;line-height:1.05;white-space:nowrap}
+.brand b em{font-family:var(--accent);font-weight:400;font-style:italic;color:var(--gold-2);font-size:1.12em}
+.brand small{display:block;font-size:.72rem;color:var(--mut);margin-top:2px;white-space:nowrap}
+.nav{display:flex;gap:8px}
+.nav a{font-size:.82rem;font-weight:700;padding:.6em 1em;border-radius:999px;border:1px solid var(--line);white-space:nowrap;transition:border-color .25s,color .25s}
+.nav a:hover{border-color:var(--gold);color:var(--gold-2)}
+
+/* layout */
+.main{display:grid;grid-template-columns:minmax(0,1fr) 470px;gap:0;align-items:start}
+.stage-col{padding:18px clamp(16px,2.4vw,28px) 24px;align-self:start}
+@media (min-width:1021px) and (min-height:720px){.stage-col{position:sticky;top:65px}}
+.pick{margin-top:16px}
+.pick-h{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.pick-h .eyebrow b{width:26px;height:26px;font-size:.78rem}
+.pick h2{font-family:var(--display);font-weight:800;letter-spacing:-.03em;font-size:1.3rem;margin:0;line-height:1.1}
+.pick h2 em{font-family:var(--accent);font-weight:400;font-style:italic;color:var(--gold-2)}
+.step > .eyebrow + #uInfo .ucard{margin-top:12px}
+.stage{position:relative;height:clamp(270px,34vh,342px);border-radius:24px;overflow:hidden;border:1px solid var(--line);box-shadow:0 30px 70px -40px rgba(0,0,0,.8);isolation:isolate}
+.stage-cap{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:9px;font-size:.78rem;color:var(--mut)}
+.stage-cap a{color:var(--gold-2);font-weight:700;white-space:nowrap}
+#maq{position:absolute;inset:0;width:100%;height:100%;border:0;display:block;background:#0b1322;pointer-events:none}
+.stage::after{content:"";position:absolute;left:0;right:0;top:0;height:46%;z-index:1;pointer-events:none;background:linear-gradient(180deg,rgba(8,14,26,.78),rgba(8,14,26,0))}
+.maq-load{position:absolute;inset:0;z-index:2;display:grid;place-content:center;justify-items:center;gap:14px;font-weight:700;color:var(--mut);background:var(--ink);transition:opacity .6s,visibility .6s}
+.maq-load.off{opacity:0;visibility:hidden}
+.maq-load i{width:34px;height:34px;border-radius:50%;border:3px solid rgba(227,201,149,.25);border-top-color:var(--gold-2);animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.panel{padding:22px clamp(16px,2.4vw,28px) 40px;border-left:1px solid var(--line);background:rgba(10,18,32,.55);min-height:calc(100vh - 65px)}
+
+/* sobreposições do palco */
+.s-head{position:absolute;left:18px;top:16px;z-index:3;pointer-events:none}
+.s-head span{display:inline-flex;align-items:center;gap:8px;font-size:.72rem;font-weight:800;letter-spacing:.16em;color:var(--gold-2);background:var(--glass);border:1px solid rgba(227,201,149,.35);padding:.5em .9em;border-radius:999px;backdrop-filter:blur(10px)}
+.s-head span i{width:7px;height:7px;border-radius:50%;background:var(--gold-2);box-shadow:0 0 10px var(--gold-2)}
+.s-head h1{font-family:var(--display);font-weight:800;letter-spacing:-.035em;font-size:clamp(1.2rem,2vw,1.6rem);line-height:1.05;margin-top:10px;text-shadow:0 4px 24px rgba(0,0,0,.5)}
+.s-head h1 em{font-family:var(--accent);font-weight:400;font-style:italic;color:var(--gold-2)}
+.s-tools{position:absolute;left:18px;bottom:18px;right:18px;z-index:3;display:flex;justify-content:space-between;align-items:flex-end;gap:10px;pointer-events:none;flex-wrap:wrap}
+.s-tools > *{pointer-events:auto}
+.legend{display:flex;gap:14px;font-size:.76rem;color:var(--mut);background:var(--glass);border:1px solid var(--line);border-radius:999px;padding:.6em 1em;backdrop-filter:blur(10px);flex-wrap:wrap}
+.legend span{display:flex;align-items:center;gap:6px}
+.legend .lx,.legend .sx{font-weight:inherit}
+.legend .sx{display:none}
+.legend i{width:12px;height:12px;border-radius:3px}
+.l-av{background:#1d2b3c;border:1px solid rgba(255,255,255,.3)}.l-so{background:#ffc477;box-shadow:0 0 8px #ffb35c}.l-sel{background:var(--gold-2);box-shadow:0 0 10px var(--gold-2)}
+.tbtn{display:inline-flex;align-items:center;gap:8px;font-weight:800;font-size:.82rem;padding:.75em 1.1em;border-radius:999px;background:var(--glass);border:1px solid rgba(227,201,149,.45);color:var(--gold-2);backdrop-filter:blur(10px);transition:background .25s}
+.tbtn:hover{background:rgba(201,164,106,.18)}
+.tbtn svg{width:16px;height:16px}
+
+/* painel: passos */
+.step{padding:22px 0;border-bottom:1px solid var(--line)}
+.step:first-child{padding-top:4px}
+.eyebrow{display:flex;align-items:center;gap:10px;font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;font-weight:800;color:var(--gold-2)}
+.eyebrow b{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:rgba(227,201,149,.14);border:1px solid rgba(227,201,149,.4);font-size:.72rem;letter-spacing:0}
+.step h2{font-family:var(--display);font-weight:800;letter-spacing:-.03em;font-size:1.45rem;margin:10px 0 14px;line-height:1.1}
+.step h2 em{font-family:var(--accent);font-weight:400;font-style:italic;color:var(--gold-2)}
+select{width:100%;appearance:none;-webkit-appearance:none;background:rgba(255,255,255,.06) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23e3c995' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") right 14px center/18px no-repeat;border:1px solid var(--line);border-radius:var(--r-sm);padding:13px 42px 13px 14px;font-weight:600;cursor:pointer}
+select option,select optgroup{color:#111}
+.nav-u{display:flex;gap:6px}
+.nav-u button{width:46px;border-radius:var(--r-sm);border:1px solid var(--line);font-size:1.1rem;color:var(--gold-2);transition:background .2s}
+.nav-u button:hover{background:rgba(255,255,255,.06)}
+.mir{background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:var(--r);padding:12px 12px 10px}
+.btabs{display:grid;grid-template-columns:repeat(8,1fr);gap:5px}
+.btabs button{height:36px;border-radius:10px;font-family:var(--display);font-weight:800;font-size:.95rem;border:1px solid var(--line);color:var(--mut);transition:all .2s}
+.btabs button:hover{color:var(--txt);border-color:rgba(227,201,149,.5)}
+.btabs button.on{background:var(--gold);border-color:var(--gold);color:#1a1408}
+.mnote{font-size:.76rem;color:var(--mut);margin:8px 2px 9px}
+.mnote b{color:var(--gold-2)}
+.frow{display:grid;grid-template-columns:30px 1fr;gap:8px;align-items:start;margin-bottom:6px}
+.frow > b{font-size:.74rem;color:var(--mut);padding-top:7px;font-weight:800}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-size:.74rem;font-weight:800;padding:7px 6px;min-width:56px;text-align:center;border-radius:9px;background:#16233a;border:1px solid rgba(255,255,255,.16);color:#dbe2ec;transition:transform .2s,box-shadow .2s,background .2s}
+.chip:hover:not(:disabled){transform:translateY(-2px);border-color:var(--gold-2)}
+.chip.so{background:linear-gradient(180deg,#ffd18f,#e9a85a);border-color:#ffd18f;color:#3a2405;opacity:.75;cursor:not-allowed}
+.chip.sel{background:#fff;color:var(--ink);border-color:#fff;box-shadow:0 0 0 3px var(--gold),0 8px 20px rgba(227,201,149,.45);transform:scale(1.06)}
+.mleg{display:flex;gap:14px;flex-wrap:wrap;margin-top:4px;font-size:.72rem;color:var(--mut)}
+.mleg span{display:flex;align-items:center;gap:6px}
+.mleg i{width:14px;height:11px;border-radius:3px}
+.c-av{background:#16233a;border:1px solid rgba(255,255,255,.3)}.c-so{background:linear-gradient(180deg,#ffd18f,#e9a85a)}.c-sel{background:#fff;box-shadow:0 0 0 2px var(--gold)}
+
+/* janela: receber a simulação (contato vai para a planilha) */
+.modal{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:16px;background:rgba(5,10,20,.72);backdrop-filter:blur(6px)}
+.modal[hidden]{display:none}
+.mbox{position:relative;width:min(480px,100%);max-height:calc(100vh - 32px);overflow:auto;background:linear-gradient(160deg,var(--ink-3),var(--ink));border:1px solid rgba(201,164,106,.4);border-radius:24px;padding:26px 22px 22px;box-shadow:0 40px 90px -30px rgba(0,0,0,.9);animation:pop .4s var(--ease)}
+@keyframes pop{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:none}}
+.mx{position:absolute;right:12px;top:12px;width:36px;height:36px;border-radius:10px;background:rgba(255,255,255,.07);font-size:1.3rem}
+.ls{display:none}.ls.on{display:block}
+.ls h3{font-family:var(--display);font-weight:800;letter-spacing:-.03em;font-size:1.5rem;line-height:1.1;margin:10px 0 6px}
+.ls h3 em{font-family:var(--accent);font-weight:400;font-style:italic;color:var(--gold-2)}
+.ls > p{font-size:.86rem;color:var(--mut);margin-bottom:14px}
+.fld{margin-top:12px}
+.fld label,.fld legend{display:block;font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;font-weight:800;color:var(--mut);margin-bottom:7px}
+.inp{width:100%;background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:var(--r-sm);padding:13px 14px;font-weight:600;outline:none;transition:border-color .2s}
+.inp:focus{border-color:var(--gold)}
+.inp.bad{border-color:#e07b6b}
+fieldset{border:0}
+.pills{display:flex;flex-wrap:wrap;gap:6px}
+.pills label{cursor:pointer}
+.pills input{position:absolute;opacity:0;pointer-events:none}
+.pills span{display:inline-block;padding:.6em .9em;border-radius:999px;border:1px solid var(--line);font-size:.82rem;font-weight:700;color:var(--mut);transition:all .2s}
+.pills input:checked + span{background:var(--gold);border-color:var(--gold);color:#1a1408}
+.pills input:focus-visible + span{box-shadow:0 0 0 3px rgba(227,201,149,.4)}
+.consent{display:flex;gap:10px;align-items:flex-start;margin-top:14px;font-size:.78rem;color:var(--mut);line-height:1.45;cursor:pointer}
+.consent input{margin-top:2px;width:18px;height:18px;accent-color:var(--gold);flex:none}
+.err{display:block;color:#ff9d8e;font-size:.76rem;font-weight:600;min-height:1em;margin-top:5px}
+.hp{position:absolute;left:-9999px}
+.lact{display:grid;gap:10px;margin-top:18px}
+.lrow{display:grid;grid-template-columns:auto 1fr;gap:10px;margin-top:18px}
+.done-ic{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;background:rgba(127,214,163,.14);color:var(--ok);margin-bottom:6px}
+.done-ic svg{width:30px;height:30px}
+.ucard{margin-top:14px;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.ucard div{background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:var(--r-sm);padding:10px 12px}
+.ucard small,.out small{display:block;font-size:.66rem;letter-spacing:.1em;text-transform:uppercase;color:var(--mut);font-weight:800}
+.ucard b{display:block;font-family:var(--display);font-weight:700;letter-spacing:-.02em;font-size:1.02rem;margin-top:3px}
+.ucard .price{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;background:rgba(201,164,106,.1);border-color:rgba(201,164,106,.35)}
+.ucard .price b{font-size:1.4rem;color:var(--gold-2)}
+.tag{display:inline-block;font-size:.66rem;font-weight:800;letter-spacing:.12em;padding:.35em .7em;border-radius:999px;margin-bottom:10px}
+.tag.est{background:rgba(127,214,163,.14);color:var(--ok)}
+.tag.apt{background:rgba(227,201,149,.14);color:var(--gold-2)}
+.soldnote{margin-top:12px;font-size:.84rem;color:#ffb4a8;background:rgba(180,70,58,.14);border:1px solid rgba(180,70,58,.35);border-radius:var(--r-sm);padding:10px 12px}
+
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mode{text-align:left;padding:14px 14px 13px;border-radius:var(--r);border:1px solid var(--line);background:rgba(255,255,255,.03);transition:border-color .25s,background .25s,transform .3s var(--ease)}
+.mode b{display:block;font-family:var(--display);font-weight:800;font-size:1.02rem;letter-spacing:-.02em;line-height:1.15}
+.mode span{display:block;font-size:.76rem;color:var(--mut);margin-top:6px;line-height:1.35}
+.mode i{display:inline-block;font-style:normal;font-size:.62rem;font-weight:800;letter-spacing:.12em;color:var(--gold-2);margin-bottom:6px}
+.mode.on{border-color:var(--gold);background:linear-gradient(160deg,rgba(201,164,106,.18),rgba(201,164,106,.04));transform:translateY(-2px);box-shadow:0 14px 30px -18px rgba(201,164,106,.7)}
+
+.rng{margin-top:18px}
+.rng-top{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.rng-top label{font-size:.74rem;letter-spacing:.12em;text-transform:uppercase;font-weight:800;color:var(--mut)}
+.rng-top output{font-family:var(--display);font-weight:700;letter-spacing:-.03em;font-size:1.55rem;color:var(--gold-2);white-space:nowrap}
+.rng-top output small{font-family:var(--sans);font-size:.78rem;font-weight:700;color:var(--mut);margin-left:6px;letter-spacing:0}
+input[type=range]{width:100%;-webkit-appearance:none;appearance:none;height:6px;border-radius:6px;background:linear-gradient(90deg,var(--gold) var(--p,30%),rgba(255,255,255,.14) var(--p,30%));margin:14px 0 6px;outline:none;cursor:pointer}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;border-radius:50%;background:var(--gold-2);border:4px solid var(--ink);box-shadow:0 0 0 2px var(--gold),0 6px 16px rgba(0,0,0,.4);transition:transform .2s}
+input[type=range]::-webkit-slider-thumb:active{transform:scale(1.15)}
+input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:var(--gold-2);border:4px solid var(--ink);box-shadow:0 0 0 2px var(--gold)}
+input[type=range]:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 2px var(--gold),0 0 0 7px rgba(227,201,149,.35)}
+.rng-lim{display:flex;justify-content:space-between;font-size:.72rem;color:var(--mut);font-weight:600}
+.tiers{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin-top:12px}
+.tiers span{text-align:center;font-size:.7rem;padding:6px 0;border-radius:8px;background:rgba(255,255,255,.05);color:var(--mut);font-weight:800;transition:background .35s,color .35s,transform .35s var(--ease)}
+.tiers span.on{background:var(--gold);color:#1a1408;transform:translateY(-3px)}
+.days{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.days button{min-width:44px;padding:.55em .6em;border-radius:10px;border:1px solid var(--line);font-weight:800;font-size:.84rem;color:var(--mut);transition:all .2s}
+.days button.on{background:var(--gold);border-color:var(--gold);color:#1a1408}
+
+/* resultado */
+.hero-out{margin-top:4px;padding:20px 18px;border-radius:22px;background:linear-gradient(160deg,var(--ink-3),var(--ink));border:1px solid rgba(201,164,106,.4);box-shadow:0 30px 60px -36px rgba(0,0,0,.8);position:relative;overflow:hidden}
+.hero-out::before{content:"";position:absolute;inset:-40% -20% auto auto;width:260px;height:260px;background:radial-gradient(circle,rgba(227,201,149,.22),transparent 65%);pointer-events:none}
+.hero-out small{display:block;font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;font-weight:800;color:var(--mut)}
+.hero-out .big{font-family:var(--display);font-weight:800;letter-spacing:-.045em;font-size:clamp(2.3rem,4.4vw,3rem);color:var(--gold-2);line-height:1.05;margin-top:6px}
+.hero-out .big span{font-family:var(--sans);font-size:.9rem;font-weight:700;color:var(--mut);letter-spacing:0;margin-left:6px}
+.hero-out p{font-size:.84rem;color:var(--mut);margin-top:6px}
+.out{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.out div{background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:var(--r-sm);padding:11px 12px}
+.out b{display:block;font-family:var(--display);font-weight:700;letter-spacing:-.025em;font-size:1.1rem;margin-top:3px}
+.out .wide{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.out .save{background:rgba(127,214,163,.08);border-color:rgba(127,214,163,.3)}
+.out .save b{color:var(--ok)}
+
+/* linha do tempo */
+.tl{margin-top:16px;padding:16px 14px 12px;border:1px solid var(--line);border-radius:var(--r);background:rgba(255,255,255,.025)}
+.tl-bar{position:relative;display:flex;height:12px;border-radius:12px;overflow:hidden;background:rgba(255,255,255,.06)}
+.tl-bar i{display:block;height:100%;transition:flex-grow .6s var(--ease)}
+.tl-s{background:var(--gold-2)}
+.tl-o{background:linear-gradient(90deg,var(--gold),var(--gold-deep))}
+.tl-p{background:repeating-linear-gradient(135deg,#8fb3d9 0 6px,#7aa2cc 6px 12px)}
+.tl-b{background:linear-gradient(90deg,#4f6b8f,#3a5272)}
+.tl-leg{display:grid;grid-template-columns:repeat(2,1fr);gap:8px 12px;margin-top:12px;font-size:.76rem;color:var(--mut)}
+.tl-leg span{display:flex;gap:8px;align-items:flex-start;line-height:1.3}
+.tl-leg i{flex:none;width:10px;height:10px;border-radius:3px;margin-top:3px}
+.tl-leg b{color:var(--txt);font-weight:700;display:block}
+.tl-key{display:flex;justify-content:space-between;font-size:.7rem;color:var(--mut);margin-top:8px;font-weight:700}
+.tl-key span:last-child{color:var(--gold-2)}
+
+details.tab{margin-top:12px;border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+details.tab summary{list-style:none;cursor:pointer;padding:13px 14px;font-weight:800;font-size:.86rem;display:flex;justify-content:space-between;align-items:center}
+details.tab summary::-webkit-details-marker{display:none}
+details.tab summary::after{content:"+";font-size:1.2rem;color:var(--gold-2);transition:transform .3s}
+details.tab[open] summary::after{transform:rotate(45deg)}
+.tbl-wrap{max-height:300px;overflow:auto;border-top:1px solid var(--line)}
+table{width:100%;border-collapse:collapse;font-size:.82rem}
+th,td{padding:8px 14px;text-align:left}
+th{position:sticky;top:0;background:#14223a;font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;color:var(--mut)}
+td:last-child,th:last-child{text-align:right}
+tr:nth-child(even) td{background:rgba(255,255,255,.025)}
+tr.key td{color:var(--gold-2);font-weight:700}
+
+/* ações */
+.acts{display:grid;gap:10px;margin-top:18px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.6em;padding:1em 1.3em;border-radius:999px;font-weight:800;font-size:.95rem;position:relative;overflow:hidden;transition:transform .35s var(--ease),box-shadow .35s var(--ease),background .3s;text-align:center}
+.btn svg{width:20px;height:20px;flex:none}
+.btn-wa{background:var(--wa);color:#06230f;box-shadow:0 12px 30px -12px rgba(37,211,102,.7)}
+.btn-gold{background:linear-gradient(135deg,var(--gold-2),var(--gold) 55%,var(--gold-deep));color:#1a1408;box-shadow:0 10px 30px -10px rgba(201,164,106,.7)}
+.btn-gh{border:1px solid var(--line);color:var(--txt)}
+.btn:hover{transform:translateY(-2px)}
+.btn[aria-disabled=true]{opacity:.4;pointer-events:none}
+.fine{font-size:.72rem;color:var(--mut);line-height:1.5;margin-top:16px}
+.broker{display:flex;align-items:center;gap:12px;margin-top:18px;padding:12px;border:1px solid var(--line);border-radius:var(--r)}
+.broker img{width:46px;height:46px;border-radius:50%;object-fit:cover;border:1px solid var(--gold)}
+.broker b{display:block;font-family:var(--display);font-weight:800;letter-spacing:-.02em}
+.broker span{font-size:.76rem;color:var(--mut)}
+
+/* botão flutuante de dúvidas (acompanha a rolagem) */
+.fab{position:fixed;right:20px;bottom:calc(20px + env(safe-area-inset-bottom));z-index:40;display:flex;align-items:center;gap:10px;padding:10px 18px 10px 10px;border-radius:999px;background:var(--wa);color:#06230f;font-weight:800;font-size:.9rem;line-height:1.15;box-shadow:0 14px 34px -10px rgba(37,211,102,.75),0 4px 14px rgba(0,0,0,.35);transition:transform .3s var(--ease),box-shadow .3s,opacity .3s;animation:fabIn .6s 1.2s var(--ease) both}
+.fab:hover{transform:translateY(-3px);box-shadow:0 18px 40px -10px rgba(37,211,102,.9),0 6px 18px rgba(0,0,0,.4)}
+.fab .ic{position:relative;flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:#fff;color:#1faa53}
+.fab .ic svg{width:22px;height:22px}
+.fab .ic::after{content:"";position:absolute;inset:-4px;border-radius:50%;border:2px solid rgba(255,255,255,.7);animation:fabRing 2.6s 2s infinite}
+.fab small{display:block;font-size:.72rem;font-weight:700;opacity:.8}
+body.modal-open .fab{visibility:hidden;pointer-events:none}
+@keyframes fabIn{from{opacity:0;transform:translateY(20px) scale(.9)}to{opacity:1;transform:none}}
+@keyframes fabRing{0%{transform:scale(1);opacity:.9}70%,100%{transform:scale(1.45);opacity:0}}
+
+/* responsivo */
+@media (max-width:1020px){
+  .main{grid-template-columns:1fr}
+  .stage-col{position:relative;top:0;padding:16px 16px 0}
+  .stage{height:300px;min-height:0}
+  .panel{border-left:0;border-top:1px solid var(--line);min-height:0}
+  .nav a.hide-m{display:none}
+}
+@media (max-width:560px){
+  .brand small{display:none}
+  .s-head h1{font-size:1.35rem}
+  .legend{font-size:.66rem;gap:8px;padding:.45em .75em;flex-wrap:nowrap}
+  .legend span{white-space:nowrap}
+  .s-tools .tbtn{display:none}
+  .s-tools{bottom:10px;left:10px;right:10px}
+  .ucard{grid-template-columns:1fr 1fr}
+  .modes{grid-template-columns:1fr}
+  .tl-leg{grid-template-columns:1fr}
+  /* celular: maquete + escolha da unidade cabem juntas na primeira tela */
+  .top{padding:9px 14px}
+  .stage-col{padding:10px 14px 0}
+  .stage{height:270px}
+  .s-head{left:12px;top:10px}
+  .s-head span{font-size:.62rem;padding:.4em .75em}
+  .s-head h1{font-size:1.15rem;margin-top:7px}
+  .stage-cap{justify-content:flex-end;margin-top:6px;font-size:.74rem}
+  .stage-cap > span{display:none}
+  .legend .lx{display:none}
+  .legend .sx{display:inline}
+  .pick{margin-top:8px}
+  .pick-h{margin-bottom:8px;gap:8px}
+  .pick h2{font-size:1.12rem}
+  .mir{padding:9px 8px 8px}
+  .btabs{gap:4px}
+  .btabs button{height:32px;font-size:.88rem;border-radius:8px}
+  .mnote{font-size:.7rem;margin:6px 2px 7px}
+  .frow{grid-template-columns:24px 1fr;gap:6px;margin-bottom:5px}
+  .frow > b{padding-top:7px;font-size:.7rem}
+  .chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(37px,1fr));gap:4px}
+  .chip{min-width:0;font-size:10.5px;padding:7px 0;border-radius:7px}
+  .chip.sel{transform:none}
+  .mleg{font-size:.66rem;gap:10px;margin-top:2px}
+  .fab{right:12px;bottom:calc(12px + env(safe-area-inset-bottom));padding:7px 14px 7px 7px;font-size:.82rem}
+  .fab .ic{width:34px;height:34px}
+  .fab .ic svg{width:19px;height:19px}
+  .panel{padding-bottom:90px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none !important;animation:none !important}}
+
+/* proposta para imprimir / salvar em PDF */
+#print{display:none}
+@media print{
+  @page{size:A4;margin:14mm}
+  body{background:#fff !important;color:#1b2433}
+  .top,.main{display:none !important}
+  #print{display:block;font-family:var(--sans);color:#1b2433;font-size:11pt}
+  #print .ph{display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #c9a46a;padding-bottom:10px}
+  #print .ph img{width:54px;height:54px;border-radius:50%;object-fit:cover}
+  #print .ph .who{display:flex;gap:12px;align-items:center}
+  #print h1{font-family:var(--display);font-size:20pt;letter-spacing:-.03em;margin:16px 0 4px}
+  #print h2{font-size:10pt;letter-spacing:.12em;text-transform:uppercase;color:#a8844a;margin:16px 0 6px}
+  #print .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+  #print .grid div{border:1px solid #e5dccd;border-radius:8px;padding:6px 8px}
+  #print .grid small{display:block;font-size:7.5pt;color:#5d6676;text-transform:uppercase;letter-spacing:.08em}
+  #print table{font-size:9pt}
+  #print th{background:#f6f2ec;color:#5d6676;position:static}
+  #print td,#print th{padding:4px 8px;border-bottom:1px solid #eee}
+  #print .fine{color:#5d6676;font-size:8pt}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="../">
+    <img src="../img/perfil.jpg" alt="Anderson Lima, corretor">
+    <span><b>Morar Bem 1 · <em>Simulador</em></b><small>Anderson Lima · Corretor de Imóveis · CRECI 13.950</small></span>
+  </a>
+  <nav class="nav">
+    <a href="../maquete/" id="toMaq">Maquete 3D</a>
+    <a href="../" class="hide-m">Voltar ao site</a>
+  </nav>
+</header>
+
+<main class="main">
+  <div class="stage-col">
+    <section class="stage" aria-label="Maquete do Morar Bem 1 com a unidade escolhida em destaque">
+      <iframe id="maq" title="Maquete do Morar Bem 1" tabindex="-1"></iframe>
+      <div class="maq-load" id="maqLoad"><i></i>Montando a maquete…</div>
+      <div class="s-head">
+        <span><i></i>SUA UNIDADE NA MAQUETE</span>
+        <h1 id="sTitle">Bloco —</h1>
+      </div>
+      <div class="s-tools">
+        <div class="legend"><span><i class="l-av"></i><b class="lx">Apagada · disponível</b><b class="sx">Disponível</b></span><span><i class="l-so"></i><b class="lx">Luz acesa · vendida</b><b class="sx">Vendida</b></span><span><i class="l-sel"></i>Sua escolha</span></div>
+      </div>
+    </section>
+    <div class="stage-cap"><span>Vista ilustrativa do condomínio com a sua unidade em destaque.</span><a id="toMaq2" href="../maquete/">Explorar a maquete completa ›</a></div>
+    <div class="pick">
+      <div class="pick-h"><span class="eyebrow"><b>1</b></span><h2>Escolha onde você <em>vai morar</em></h2></div>
+      <div class="mir">
+        <div class="btabs" id="btabs" role="tablist" aria-label="Blocos"></div>
+        <p class="mnote" id="mnote"></p>
+        <div id="mgrid"></div>
+        <div class="mleg"><span><i class="c-av"></i>Disponível</span><span><i class="c-so"></i>Vendida</span><span><i class="c-sel"></i>Sua escolha</span></div>
+      </div>
+    </div>
+  </div>
+
+  <aside class="panel">
+    <div class="step">
+      <div class="eyebrow"><b>✓</b>Unidade escolhida</div>
+      <div id="uInfo"></div>
+    </div>
+
+    <div class="step" id="stPay">
+      <div class="eyebrow"><b>2</b>Forma de pagamento</div>
+      <h2>Como você quer <em>pagar?</em></h2>
+      <div class="modes" role="radiogroup" aria-label="Forma de pagamento">
+        <button type="button" class="mode on" data-m="banco" role="radio" aria-checked="true"><i>MAIS ESCOLHIDA</i><b>Financiamento bancário</b><span>Entrada durante a obra e o saldo pela Caixa (Minha Casa Minha Vida) na entrega.</span></button>
+        <button type="button" class="mode" data-m="direto" role="radio" aria-checked="false"><i>SEM BANCO</i><b>Parcelado direto conosco</b><span>Sinal a partir de R$ 10 mil e parcelas até 10 meses após a entrega.</span></button>
+      </div>
+
+      <div class="rng" id="rgEnt">
+        <div class="rng-top"><label for="rEnt">Entrada total</label><output id="oEnt">—</output></div>
+        <input type="range" id="rEnt" step="500">
+        <div class="rng-lim"><span id="lEnt0">mín. 20%</span><span id="lEnt1">—</span></div>
+        <div class="tiers" id="tiers" aria-label="Desconto por faixa de entrada"><span>0%</span><span>1%</span><span>2%</span><span>3%</span><span>4%</span><span>5%</span></div>
+      </div>
+      <div class="rng">
+        <div class="rng-top"><label for="rSin">Sinal no ato</label><output id="oSin">—</output></div>
+        <input type="range" id="rSin" step="1000">
+        <div class="rng-lim"><span>mín. R$ 10 mil</span><span id="lSin1">—</span></div>
+      </div>
+      <div class="rng">
+        <div class="rng-top"><label>Dia do vencimento</label></div>
+        <div class="days" id="days"></div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="eyebrow"><b>3</b>Sua simulação</div>
+      <div class="hero-out">
+        <small id="hLbl">Parcela mensal durante a obra</small>
+        <div class="big" id="hVal">—</div>
+        <p id="hSub">—</p>
+      </div>
+      <div class="out" id="out"></div>
+      <div class="tl" id="tl"></div>
+      <details class="tab"><summary id="tabSum">Ver todas as parcelas</summary><div class="tbl-wrap"><table><thead><tr><th>Parcela</th><th>Vencimento</th><th>Valor</th></tr></thead><tbody id="tbody"></tbody></table></div></details>
+      <div class="acts">
+        <a class="btn btn-wa" id="aWa" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.5 14.4c-.3-.1-1.8-.9-2-1-.3-.1-.5-.1-.7.1-.2.3-.8 1-.9 1.2-.2.2-.3.2-.6.1-.3-.1-1.3-.5-2.4-1.5-.9-.8-1.5-1.8-1.7-2.1-.2-.3 0-.5.1-.6l.4-.5c.2-.2.2-.3.3-.5.1-.2 0-.4 0-.5l-.9-2.2c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.5s1.1 2.9 1.2 3.1c.1.2 2.1 3.2 5.1 4.5.7.3 1.3.5 1.7.6.7.2 1.4.2 1.9.1.6-.1 1.8-.7 2-1.4.2-.7.2-1.3.2-1.4-.1-.1-.3-.2-.6-.3zM12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2z"/></svg>Receber esta simulação no WhatsApp</a>
+        <button class="btn btn-gold" id="aPdf" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>Salvar proposta em PDF</button>
+        <button class="btn btn-gh" type="button" id="aCaixa">Simular a parcela do banco (Caixa)</button>
+      </div>
+      <p class="fine">Simulação ilustrativa, sem valor de contrato e sem reserva da unidade. Preços da tabela de novembro/2026, sujeitos à confirmação de disponibilidade. Parcelas sem juros na fase de obra; o saldo pode ser corrigido pelo INCC conforme o contrato. Financiamento sujeito à análise e aprovação da Caixa. Desconto progressivo sobre o valor do imóvel, conforme o sinal pago na assinatura: até R$ 20 mil 0%; R$ 21 a 40 mil 1%; R$ 41 a 60 mil 2%; R$ 61 a 80 mil 3%; R$ 81 a 100 mil 4%; R$ 101 mil ou mais 5%. Condição especial para as primeiras 20 unidades, sujeita à disponibilidade das unidades.</p>
+      <div class="broker"><img src="../img/perfil.jpg" alt=""><div><b>Anderson Lima</b><span>Corretor de Imóveis · CRECI 13.950 · (93) 98130-7082</span></div></div>
+    </div>
+  </aside>
+</main>
+
+<a class="fab" id="fab" href="https://wa.me/5593981307082" target="_blank" rel="noopener" aria-label="Dúvidas? Fale comigo no WhatsApp"><span class="ic"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.5 14.4c-.3-.1-1.8-.9-2-1-.3-.1-.5-.1-.7.1-.2.3-.8 1-.9 1.2-.2.2-.3.2-.6.1-.3-.1-1.3-.5-2.4-1.5-.9-.8-1.5-1.8-1.7-2.1-.2-.3 0-.5.1-.6l.4-.5c.2-.2.2-.3.3-.5.1-.2 0-.4 0-.5l-.9-2.2c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.5s1.1 2.9 1.2 3.1c.1.2 2.1 3.2 5.1 4.5.7.3 1.3.5 1.7.6.7.2 1.4.2 1.9.1.6-.1 1.8-.7 2-1.4.2-.7.2-1.3.2-1.4-.1-.1-.3-.2-.6-.3zM12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2z"/></svg></span><span>Dúvidas?<small>Fale comigo no WhatsApp</small></span></a>
+
+<div class="modal" id="lead" hidden role="dialog" aria-modal="true" aria-labelledby="ldT">
+  <div class="mbox">
+    <button class="mx" type="button" aria-label="Fechar">×</button>
+    <form id="lf" novalidate>
+      <div class="ls on" data-s="1">
+        <span class="eyebrow"><b>✓</b>Simulação da unidade <span id="ldU" style="margin-left:4px"></span></span>
+        <h3 id="ldT">Para onde eu envio a <em>sua simulação?</em></h3>
+        <p>Sou corretor credenciado do Morar Bem 1 e cuido de todo o seu processo, da proposta às chaves. Você recebe a sua simulação pelo WhatsApp, sem compromisso.</p>
+        <div class="fld"><label for="lNome">Seu nome</label><input class="inp" id="lNome" name="nome" autocomplete="name" placeholder="Como posso te chamar?"><span class="err" data-err="nome"></span></div>
+        <div class="fld"><label for="lWa">WhatsApp com DDD</label><input class="inp" id="lWa" name="whatsapp" type="tel" inputmode="numeric" autocomplete="tel-national" placeholder="(00) 00000-0000"><span class="err" data-err="whatsapp"></span></div>
+        <fieldset class="fld"><legend>Renda familiar mensal</legend>
+          <div class="pills">
+            <label><input type="radio" name="renda" value="Até R$ 3 mil"><span>Até R$ 3 mil</span></label>
+            <label><input type="radio" name="renda" value="R$ 3 a 5 mil"><span>R$ 3 a 5 mil</span></label>
+            <label><input type="radio" name="renda" value="R$ 5 a 8 mil"><span>R$ 5 a 8 mil</span></label>
+            <label><input type="radio" name="renda" value="R$ 8 a 12 mil"><span>R$ 8 a 12 mil</span></label>
+            <label><input type="radio" name="renda" value="Acima de R$ 12 mil"><span>Acima de R$ 12 mil</span></label>
+          </div><span class="err" data-err="renda"></span>
+        </fieldset>
+        <fieldset class="fld"><legend>Seu objetivo</legend>
+          <div class="pills">
+            <label><input type="radio" name="objetivo" value="Morar"><span>Morar</span></label>
+            <label><input type="radio" name="objetivo" value="Investir"><span>Investir</span></label>
+          </div><span class="err" data-err="objetivo"></span>
+        </fieldset>
+        <div class="hp" aria-hidden="true"><label>Não preencha <input name="website" tabindex="-1" autocomplete="off"></label></div>
+        <label class="consent"><input type="checkbox" id="lConsent"><span>Autorizo o corretor Anderson Lima a entrar em contato pelo WhatsApp sobre o Morar Bem 1. Meus dados não serão compartilhados com terceiros.</span></label>
+        <span class="err" data-err="consent"></span>
+        <div class="lact"><button class="btn btn-gold" type="submit" id="lSend">Receber minha simulação</button></div>
+      </div>
+      <div class="ls" data-s="2">
+        <span class="eyebrow"><b>2</b>Opcional · Caixa</span>
+        <h3>Quer já saber a <em>parcela do banco?</em></h3>
+        <p>Para simular o financiamento pelo Minha Casa Minha Vida, a Caixa pede o CPF e a data de nascimento de quem vai comprar. Com eles, eu te envio os valores reais.</p>
+        <div class="fld"><label for="lCpf">CPF</label><input class="inp" id="lCpf" type="text" inputmode="numeric" autocomplete="off" placeholder="000.000.000-00"><span class="err" data-err="cpf"></span></div>
+        <div class="fld"><label for="lNasc">Data de nascimento</label><input class="inp" id="lNasc" type="text" inputmode="numeric" autocomplete="bday" placeholder="dd/mm/aaaa"><span class="err" data-err="nascimento"></span></div>
+        <label class="consent"><input type="checkbox" id="lConsent2"><span>Autorizo o uso do meu CPF e da minha data de nascimento exclusivamente para a simulação de financiamento do Morar Bem 1 junto à Caixa.</span></label>
+        <span class="err" data-err="consent2"></span>
+        <div class="lrow"><button class="btn btn-gh" type="button" id="lSkip">Pular</button><button class="btn btn-gold" type="button" id="lSend2">Enviar para a Caixa</button></div>
+      </div>
+      <div class="ls" data-s="3">
+        <div class="done-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12l5 5L20 7"/></svg></div>
+        <h3>Pronto, <em id="lDoneN"></em>!</h3>
+        <p id="lDoneT">Recebi a sua simulação. Me chame agora no WhatsApp e já deixamos a sua unidade encaminhada.</p>
+        <div class="lact">
+          <a class="btn btn-wa" id="lWaGo" target="_blank" rel="noopener">Abrir WhatsApp com a simulação</a>
+          <button class="btn btn-gh" type="button" id="lPdf">Salvar proposta em PDF</button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div id="print"></div>
+
+<script src="../unidades.js"></script>
+<script src="../dados/unidades-maquete.js"></script>
+<script type="module" src="simulador.js"></script>
+</body>
+</html>

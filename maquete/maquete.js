@@ -11,6 +11,10 @@ const CFG = {
   tTerreo: 4.0, tAndar: 3.0, andares: 3,
 };
 const $ = s => document.querySelector(s);
+// modo embutido (simulador): só a maquete, sem painéis; conversa com a página-mãe por postMessage
+const EMBED = new URLSearchParams(location.search).has("embed");
+if (EMBED) document.body.classList.add("embed");
+const toParent = msg => { try { parent.postMessage(msg, location.origin); } catch (e) {} };
 const isMobile = matchMedia("(max-width: 900px)").matches || /Android|iPhone|iPad/i.test(navigator.userAgent);
 const brl = n => n.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 const m2 = n => n.toFixed(2).replace(".", ",") + " m²";
@@ -738,19 +742,28 @@ function refreshUnits() {
   renderMirror();
 }
 let selLabel = null;
-function select(u, fly = true) {
+function select(u, fly = true, quiet = false) {
   state.sel = u;
+  if (EMBED && u && !quiet) toParent({ type: "mb1:select", u: u.u });
   if (selLabel) { scene.remove(selLabel); selLabel = null; }
   if (!u) { $("#card").hidden = true; document.body.classList.remove("card-open"); applyViewOffset(); refreshUnits(); return; }
-  selLabel = label(u.u, "lbl-sel", u.primary.pos.clone().add(new THREE.Vector3(0, .9, 0)));
-  refreshUnits(); showCard(u);
+  // embutida: usa a janela voltada para fora do condomínio (fachada externa)
+  const ext = EMBED ? u.windows.slice().sort((a, b) => b.normal.dot(b.pos.clone().setY(0).normalize()) - a.normal.dot(a.pos.clone().setY(0).normalize()))[0] : u.primary;
+  selLabel = label(u.u, "lbl-sel", ext.pos.clone().add(new THREE.Vector3(0, .9, 0)));
+  refreshUnits(); if (!EMBED) showCard(u);
   if (fly) {
     // câmera elevada: enxerga por cima do bloco vizinho quando a janela dá para um pátio
     const w = u.primary, k = isMobile ? 1.25 : 1;
-    const camPos = w.pos.clone().add(w.normal.clone().multiplyScalar(30 * k)).add(new THREE.Vector3(0, 21 * k, 0)).add(new THREE.Vector3(w.normal.z, 0, -w.normal.x).multiplyScalar(7));
-    const target = w.pos.clone().add(new THREE.Vector3(0, -1, 0));
+    let camPos = w.pos.clone().add(w.normal.clone().multiplyScalar(30 * k)).add(new THREE.Vector3(0, 21 * k, 0)).add(new THREE.Vector3(w.normal.z, 0, -w.normal.x).multiplyScalar(7));
+    let target = w.pos.clone().add(new THREE.Vector3(0, -1, 0));
+    if (EMBED) { // giro suave até ficar de frente para a janela externa, com o prédio inteiro no quadro
+      const vf = camera.fov * Math.PI / 360, hf = Math.atan(Math.tan(vf) * camera.aspect);
+      const R = Math.max(16 / Math.tan(hf), 13 / Math.tan(vf)) * 1.25;
+      target = ext.pos.clone().setY(yTopo * .45);
+      camPos = target.clone().add(ext.normal.clone().multiplyScalar(R * .9)).add(new THREE.Vector3(0, R * .42, 0));
+    }
     $("#hint").classList.add("off");
-    flyTo(camPos, target);
+    flyTo(camPos, target, EMBED ? 2200 : 1300);
   }
   try { history.replaceState(null, "", `?unidade=${u.u}`); } catch (e) {}
 }
@@ -793,7 +806,7 @@ function showCard(u) {
     </dl>
     <p class="cnote">Tabela de novembro/2026. Desconto progressivo de até 5% na entrada e financiamento pelo Minha Casa Minha Vida (Caixa).</p>`}
     <a class="cbtn wa" href="${wa}" target="_blank" rel="noopener">${waIcon}${u.vendida ? "Falar com o Anderson" : `Tenho interesse no ${u.u}`}</a>
-    ${u.vendida ? "" : `<a class="cbtn gh" href="../?unidade=${u.u}#simular">Simular esta unidade</a>`}
+    ${u.vendida ? "" : `<a class="cbtn gh" href="../simulador/?unidade=${u.u}">Simular pagamento desta unidade</a>`}
     <div class="cnav"><button data-step="-1">‹ Disponível anterior</button><button data-step="1">Próxima disponível ›</button></div>`;
   $("#card").hidden = false; document.body.classList.add("card-open");
   requestAnimationFrame(applyViewOffset);
@@ -823,7 +836,7 @@ $("#mToggle").addEventListener("click", () => { if (isMobile) $("#side").classLi
 
 /* câmera */
 let tween = null;
-function flyTo(pos, target, dur = 1300) { tween = { p0: camera.position.clone(), t0: controls.target.clone(), p1: pos, t1: target, start: performance.now(), dur }; controls.autoRotate = false; }
+function flyTo(pos, target, dur = 1300) { tween = { p0: camera.position.clone(), t0: controls.target.clone(), p1: pos, t1: target, start: performance.now(), dur, orbit: EMBED }; controls.autoRotate = false; }
 controls.addEventListener("start", () => { tween = null; controls.autoRotate = false; $("#hint").classList.add("off"); });
 const VIEWS = {};
 function setupViews() {
@@ -857,7 +870,9 @@ renderer.domElement.addEventListener("pointerdown", e => { down = { x: e.clientX
 renderer.domElement.addEventListener("pointerup", e => {
   if (!down) return; const moved = Math.hypot(e.clientX - down.x, e.clientY - down.y), dt = performance.now() - down.t; down = null;
   if (moved > 7 || dt > 600 || state.intro) return;
-  const u = pick(e.clientX, e.clientY); if (u) select(u); else if (state.sel && !isMobile) select(null);
+  const u = pick(e.clientX, e.clientY);
+  if (EMBED) { if (u && !u.vendida) select(u); return; }
+  if (u) select(u); else if (state.sel && !isMobile) select(null);
 });
 let lastMove = 0;
 renderer.domElement.addEventListener("pointermove", e => {
@@ -910,11 +925,33 @@ $("#go").disabled = false;
 function closeIntro() {
   state.intro = false; $("#intro").classList.add("gone"); document.body.classList.remove("intro-on");
   if (introT) { const h = introT.h1; introT = null; setTime(h); range.value = h; }
-  if (deep) { mBlock = deep.bloco; select(deep); }
+  if (deep) { mBlock = deep.bloco; select(deep, true, EMBED); } // embutida: não devolve a escolha inicial ao simulador
   else { flyTo(VIEWS.frente.p, VIEWS.frente.t, 1600); setTimeout(() => $("#hint").classList.add("off"), 9000); }
 }
 $("#go").addEventListener("click", closeIntro);
-if (deep) { introT.dur = 0; closeIntro(); }
+if (deep || EMBED) { if (EMBED) introT.h1 = SUNSET - .9; introT.dur = 0; closeIntro(); } // embutida: fim de tarde, mais clara
+if (EMBED) {
+  controls.enabled = false; controls.autoRotate = false; // só visualização: sem girar, aproximar ou clicar
+  // simulador escolheu só o bloco: gira até ficar de frente para a fachada externa daquele bloco
+  const embedBlock = letter => {
+    const ws = UNITS.filter(u => u.bloco === letter && u.box).flatMap(u => u.windows); if (!ws.length) return;
+    const c = ws.reduce((a, w) => a.add(w.pos), new THREE.Vector3()).multiplyScalar(1 / ws.length);
+    const out = c.clone().setY(0).normalize(); // direção do centro do condomínio para o bloco
+    const ext = ws.filter(w => w.normal.dot(out) > .3);
+    const n = (ext.length ? ext : ws).reduce((a, w) => a.add(w.normal), new THREE.Vector3()).setY(0).normalize();
+    const vf = camera.fov * Math.PI / 360, hf = Math.atan(Math.tan(vf) * camera.aspect);
+    const R = Math.max(30 / Math.tan(hf), 18 / Math.tan(vf)) * 1.2;
+    const target = c.clone().setY(yTopo * .45);
+    flyTo(target.clone().add(n.multiplyScalar(R * .82)).add(new THREE.Vector3(0, R * .58, 0)), target, 2000);
+  };
+  addEventListener("message", e => {
+    if (e.origin !== location.origin || !e.data) return;
+    if (e.data.type === "mb1:block") { mBlock = e.data.b; embedBlock(e.data.b); return; }
+    if (e.data.type !== "mb1:select") return;
+    const u = UNITS.find(x => x.u === e.data.u); if (u) { mBlock = u.bloco; select(u, true, true); } // mesma unidade: volta a câmera para ela
+  });
+  toParent({ type: "mb1:ready", order: order().map(u => u.u) });
+}
 
 /* ---------- Loop ---------- */
 const clock = new THREE.Clock();
@@ -923,7 +960,14 @@ function loop() {
   const dt = Math.min(clock.getDelta(), .05), now = performance.now();
   if (tween) {
     const k = clamp((now - tween.start) / tween.dur, 0, 1), e = k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
-    camera.position.lerpVectors(tween.p0, tween.p1, e); controls.target.lerpVectors(tween.t0, tween.t1, e);
+    controls.target.lerpVectors(tween.t0, tween.t1, e);
+    if (tween.orbit) { // gira em volta (ângulo, altura e distância), em vez de cortar em linha reta
+      const o0 = tween.p0.clone().sub(tween.t0), o1 = tween.p1.clone().sub(tween.t1);
+      const s0 = new THREE.Spherical().setFromVector3(o0), s1 = new THREE.Spherical().setFromVector3(o1);
+      let dth = s1.theta - s0.theta; dth = Math.atan2(Math.sin(dth), Math.cos(dth));
+      const sp = new THREE.Spherical(lerp(s0.radius, s1.radius, e), lerp(s0.phi, s1.phi, e), s0.theta + dth * e);
+      camera.position.copy(controls.target).add(new THREE.Vector3().setFromSpherical(sp));
+    } else camera.position.lerpVectors(tween.p0, tween.p1, e);
     if (k >= 1) tween = null;
   }
   if (introT && introT.dur) { const k = clamp((now - introT.start) / introT.dur, 0, 1); const h = lerp(introT.h0, introT.h1, k * k * (3 - 2 * k)); setTime(h); range.value = h; if (k >= 1) introT = null; }
