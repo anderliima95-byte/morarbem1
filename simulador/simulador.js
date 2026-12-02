@@ -282,6 +282,14 @@ let intent = "wa", lastFocus = null;
 const step = n => { $$("#lf .ls").forEach(x => x.classList.toggle("on", +x.dataset.s === n)); const f = $(`#lf .ls[data-s="${n}"] input:not([type=radio]):not([type=checkbox]), #lf .ls[data-s="${n}"] a, #lf .ls[data-s="${n}"] button`); f && setTimeout(() => f.focus({ preventScroll: true }), 60); };
 function openLead(why, n = 1) {
   intent = why; lastFocus = document.activeElement;
+  // quem já se identificou na entrada (acesso.js) não digita nome e WhatsApp de novo
+  const ac = window.MB1Acesso && window.MB1Acesso.dados;
+  if (ac && !lead) {
+    if (!$("#lNome").value) $("#lNome").value = ac.nome || "";
+    if (!$("#lWa").value) $("#lWa").value = ac.whatsapp || "";
+    const ob = /investir/i.test(ac.objetivo || "") ? "Investir" : /morar/i.test(ac.objetivo || "") ? "Morar" : "";
+    const r = ob && lf.querySelector(`input[name="objetivo"][value="${ob}"]`); if (r && !radio("objetivo")) r.checked = true;
+  }
   $("#ldU").textContent = S.u.u; modal.hidden = false; document.body.style.overflow = "hidden"; document.body.classList.add("modal-open"); step(n);
 }
 function closeLead() { modal.hidden = true; document.body.style.overflow = ""; document.body.classList.remove("modal-open"); lastFocus && lastFocus.focus && lastFocus.focus(); }
