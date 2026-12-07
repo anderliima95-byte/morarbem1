@@ -4,11 +4,28 @@
    - Acesso livre por 24 h. Depois disso, se o navegador ainda lembrar da pessoa (até 30 dias),
      ela entra direto com "Que bom ver você de novo, Nome!" e o retorno é registrado na planilha.
    - Cada acesso vai para a aba "Acessos" da planilha (script v6). Em localhost nada é enviado.
+   - Chave do corretor: abrir qualquer página com ?chave=CODIGO libera este navegador sem cadastro e sem
+     registrar nada na planilha (vale até ?chave=sair). O código não fica escrito aqui, só a sua "impressão digital".
    Uso: <script src="../acesso.js" data-area="Maquete 3D"></script> logo depois de <body>. */
 (() => {
   const AREA = (document.currentScript && document.currentScript.dataset.area) || "Site";
   const q = new URLSearchParams(location.search);
   if (q.has("embed")) return; // maquete dentro do simulador: quem está no simulador já se identificou
+
+  /* ---------- chave do corretor (acesso livre neste navegador) ---------- */
+  const ADM_KEY = "mb1-corretor", ADM_HASH = "2crm9wsj9py";
+  const impressao = s => { let h1 = 0xdeadbeef, h2 = 0x41c6ce57; for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); h1 = Math.imul(h1 ^ c, 2654435761); h2 = Math.imul(h2 ^ c, 1597334677); } h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909); h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909); return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(36); };
+  let chaveMsg = "";
+  if (q.has("chave")) {
+    const c = (q.get("chave") || "").trim().toLowerCase();
+    try {
+      if (c === "sair") { localStorage.removeItem(ADM_KEY); chaveMsg = "sair"; }
+      else if (impressao(c) === ADM_HASH) { localStorage.setItem(ADM_KEY, ADM_HASH); chaveMsg = "ok"; }
+    } catch (e) {}
+    q.delete("chave"); // tira a chave da barra de endereço
+    try { history.replaceState(history.state, "", location.pathname + (q.toString() ? "?" + q : "") + location.hash); } catch (e) {}
+  }
+  let corretorLivre = false; try { corretorLivre = localStorage.getItem(ADM_KEY) === ADM_HASH; } catch (e) {}
 
   const SHEETS_URL = "https://script.google.com/macros/s/AKfycbz6QCwFMSySu6e3Q2QMZLMACFsKaD9Zh1wv74XlNm7IPYgutKZd_XeruWvqArvl0CU0Uw/exec";
   const KEY = "mb1-acesso";
@@ -145,6 +162,13 @@ html.mb1-trava body>:not(#mb1-acesso):not(script){filter:blur(9px) saturate(.85)
   function esc(s) { return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
 
   /* ---------- decisão na chegada ---------- */
+  if (corretorLivre) { // você: entra direto, nada vai para a planilha
+    api.corretor = true;
+    if (chaveMsg === "ok") aviso("🔑 <b>Acesso livre ativado</b> neste navegador. Nada será registrado na planilha.", true, false);
+    return;
+  }
+  if (chaveMsg === "sair") aviso("Acesso livre desativado neste navegador.", false, false);
+
   let d = ler();
   if (d && (!d.nome || now - (d.ultimo || 0) > LEMBRA)) { apagar(); d = null; }
   if (d) {
