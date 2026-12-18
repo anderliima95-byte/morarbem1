@@ -915,7 +915,7 @@ groups.forEach(([label, list]) => {
   const og = document.createElement("optgroup"); og.label = label;
   list.slice().sort((a, b) => a.p - b.p).forEach(x => {
     const o = document.createElement("option"); o.value = x.u;
-    o.textContent = `${x.u} · ${x.m2.toFixed(2).replace(".", ",")} m² · ${brl(x.p)} · entrega ${"ABCD".includes(x.b) ? "2028" : "2029"}`;
+    o.textContent = `${x.u} · Bloco ${x.b} · ${x.m2.toFixed(2).replace(".", ",")} m² · ${brl(x.p)} · entrega ${"ABCD".includes(x.b) ? "mar/2028" : "mar/2029"}`;
     og.append(o);
   });
   sel.append(og);
@@ -938,7 +938,7 @@ const sim = () => {
   $("#simEntOut").textContent = brl(+rng.value);
   $$("#simTiers span").forEach((s, i) => s.classList.toggle("on", i === t));
   $("#simPrice").textContent = brl(u.p);
-  $("#simEtapa").textContent = "ABCD".includes(u.b) ? "Mar/2028" : "Mar/2029";
+  $("#simEtapa").textContent = "ABCD".includes(u.b) ? `Mar/2028 · 1ª etapa · Bloco ${u.b}` : `Mar/2029 · 2ª etapa · Bloco ${u.b}`;
   $("#simPct").textContent = t + "%";
   tween($("#simSave"), save, brl2);
   tween($("#simFinal"), fin, brl);
