@@ -10,7 +10,8 @@ const CFG = {
   sinalMin: 10000,          // sinal mínimo nas duas modalidades
   entradaMinPct: 0.20,      // banco: entrada total mínima (% do valor de tabela)
   mesesPosEntrega: 10,      // direto: parcelas até 10 meses após a entrega
-  desconto: { banco: true, direto: true },   // desconto progressivo: faixa definida pelo SINAL pago no ato (não pela entrada total)
+  desconto: { banco: true, direto: true },
+  vaga: { preco: 40000, m2: 13.5 },   // vaga de garagem avulsa (tabela da 3A); só para unidades sem garagem inclusa. O desconto do sinal vale só sobre a unidade   // desconto progressivo: faixa definida pelo SINAL pago no ato (não pela entrada total)
 };
 const tierOf = v => v <= 20000 ? 0 : v <= 40000 ? 1 : v <= 60000 ? 2 : v <= 80000 ? 3 : v <= 100000 ? 4 : 5;
 
@@ -40,6 +41,10 @@ const entregaDe = u => {
   return mi >= 0 && y ? { y, m: mi } : { y: u.etapa === 2 ? 2029 : 2028, m: 2 };
 };
 const tipoDe = u => u.u[0] === "E" ? "Estúdio" : "Apartamento 2 quartos";
+// vaga avulsa: só aparece para quem não tem garagem inclusa (estúdios)
+const semGaragem = u => !!u && !u.m2Garagem;
+const vagaV = () => S.vaga && semGaragem(S.u) ? CFG.vaga.preco : 0;
+const total = () => S.u.preco + vagaV();
 
 // ordem física das unidades em cada andar: chega da maquete (posição ao longo do bloco); até lá, pelo código
 let POS = {};
@@ -68,23 +73,23 @@ function show3D(u) {
 /* =====================================================================
    Simulação
    ===================================================================== */
-const S = { u: null, modo: "banco", ent: 0, sin: CFG.sinalMin, dia: 10, entPct: CFG.entradaMinPct };
+const S = { u: null, modo: "banco", ent: 0, sin: CFG.sinalMin, dia: 10, entPct: CFG.entradaMinPct, vaga: false };
 const today = (() => { const d = new Date(Date.now() + CFG.tz * 3600e3); return { y: d.getUTCFullYear(), m: d.getUTCMonth(), d: d.getUTCDate() }; })();
 const addM = (y, m, k) => { const t = y * 12 + m + k; return { y: Math.floor(t / 12), m: t % 12 }; };
 
 function calc() {
-  const u = S.u, p = u.preco, ent = entregaDe(u);
+  const u = S.u, pu = u.preco, vg = vagaV(), p = pu + vg, ent = entregaDe(u);
   const ate = S.modo === "banco" ? ent : addM(ent.y, ent.m, CFG.mesesPosEntrega);
   const n = Math.max(1, (ate.y * 12 + ate.m) - (today.y * 12 + today.m));
   const tier = CFG.desconto[S.modo] ? tierOf(S.sin) : 0; // quanto maior o sinal, maior o desconto
-  const fin = Math.round(p * (1 - tier / 100) * 100) / 100;
+  const fin = Math.round((pu * (1 - tier / 100) + vg) * 100) / 100;
   const parcelado = S.modo === "banco" ? Math.max(0, Math.min(S.ent, fin) - S.sin) : Math.max(0, fin - S.sin);
   const nParc = parcelado > 0 ? n : 0;
   const parc = nParc ? Math.floor(parcelado / nParc * 100) / 100 : 0;
   const ult = nParc ? Math.round((parcelado - parc * (nParc - 1)) * 100) / 100 : 0;
   const rows = []; for (let k = 1; k <= nParc; k++) { const d = addM(today.y, today.m, k); rows.push({ k, y: d.y, m: d.m, v: k === nParc ? ult : parc }); }
   const saldoBanco = S.modo === "banco" ? Math.max(0, fin - S.ent) : 0;
-  return { p, tier, save: p - fin, fin, n: nParc, parc, ult, rows, saldoBanco, ent, ate, parcelado };
+  return { p, pu, vg, tier, save: p - fin, fin, n: nParc, parc, ult, rows, saldoBanco, ent, ate, parcelado };
 }
 
 const tw = (el, to, fmt) => {
@@ -95,7 +100,7 @@ const tw = (el, to, fmt) => {
 const setP = r => r.style.setProperty("--p", ((r.value - r.min) / Math.max(1, r.max - r.min) * 100) + "%");
 
 function setupRanges(keep = true) {
-  const p = S.u.preco, rE = $("#rEnt"), rS = $("#rSin");
+  const p = total(), rE = $("#rEnt"), rS = $("#rSin");
   $("#rgEnt").style.display = S.modo === "banco" ? "" : "none";
   // faixas de desconto acompanham o controle que define o desconto (entrada no banco, sinal no direto)
   $("#rSin").parentElement.append($("#tiers")); // faixas de desconto ficam sob o sinal
@@ -115,7 +120,7 @@ function setupRanges(keep = true) {
 function render() {
   const u = S.u, r = calc(), banco = S.modo === "banco";
   setP($("#rEnt")); setP($("#rSin"));
-  $("#oEnt").innerHTML = `${S.ent % 1 ? brl2(S.ent) : brl(S.ent)}<small>${(S.ent / u.preco * 100).toFixed(S.ent % 500 ? 1 : 0).replace(".", ",")}%</small>`;
+  $("#oEnt").innerHTML = `${S.ent % 1 ? brl2(S.ent) : brl(S.ent)}<small>${(S.ent / r.p * 100).toFixed(S.ent % 500 ? 1 : 0).replace(".", ",")}%</small>`;
   $("#oSin").innerHTML = brl(S.sin);
   $$("#tiers span").forEach((s, i) => s.classList.toggle("on", i === r.tier));
   const first = r.rows[0], last = r.rows[r.rows.length - 1];
@@ -127,14 +132,15 @@ function render() {
     $("#hSub").textContent = `${r.n} parcelas sem juros, de ${mesAno(first.y, first.m)} a ${mesAno(last.y, last.m)}${banco ? `, até a entrega das chaves (${chave})` : ` (10 meses após a entrega)`}.`;
   } else { $("#hVal").dataset.v = 0; $("#hVal").textContent = "Sem parcelas"; $("#hSub").textContent = banco ? "Toda a entrada é paga no sinal." : "Pagamento à vista no sinal."; }
   // números
-  const pct = v => (v / u.preco * 100).toFixed(0) + "%";
+  const pct = v => (v / r.p * 100).toFixed(0) + "%";
+  const vagaRow = r.vg ? [["Vaga de garagem avulsa", "+ " + brl2(r.vg)]] : [];
   $("#out").innerHTML = (banco ? [
-    ["Valor de tabela", brl2(r.p)], [r.tier ? `Desconto de ${r.tier}%` : "Desconto", r.tier ? "− " + brl2(r.save) : "0% · com sinal de R$ 21 mil, 1%", "save"],
+    ["Valor de tabela", brl2(r.pu)], ...vagaRow, [r.tier ? `Desconto de ${r.tier}%` : "Desconto", r.tier ? "− " + brl2(r.save) : "0% · com sinal de R$ 21 mil, 1%", "save"],
     ["Valor com desconto", brl2(r.fin)], ["Entrada total", `${brl2(S.ent)} · ${pct(S.ent)}`],
     ["Sinal no ato", brl(S.sin)], ["Parcelas na obra", r.n ? `${r.n} × ${brl2(r.parc)}` : "—"],
     ["Saldo para financiar pela Caixa", brl2(r.saldoBanco), "wide hl"],
   ] : [
-    ["Valor de tabela", brl2(r.p)], [r.tier ? `Desconto de ${r.tier}%` : "Desconto", r.tier ? "− " + brl2(r.save) : "0% · com sinal de R$ 21 mil, 1%", "save"],
+    ["Valor de tabela", brl2(r.pu)], ...vagaRow, [r.tier ? `Desconto de ${r.tier}%` : "Desconto", r.tier ? "− " + brl2(r.save) : "0% · com sinal de R$ 21 mil, 1%", "save"],
     ["Valor com desconto", brl2(r.fin)], ["Sinal no ato", `${brl(S.sin)} · ${pct(S.sin)}`],
     ["Parcelas", r.n ? `${r.n} × ${brl2(r.parc)}` : "—"], ["Última parcela", last ? `${dataBR(last.y, last.m, S.dia)}` : "—"],
     ["Saldo parcelado", brl2(r.parcelado), "wide hl"],
@@ -156,6 +162,7 @@ function render() {
   const tipo = tipoDe(u);
   const wa = [`Olá, Anderson! Fiz a simulação do Morar Bem 1 no site:`,
     `• Unidade ${u.u} (${tipo}, Bloco ${u.bloco}, ${u.andar}º andar, ${m2(u.m2)})`,
+    r.vg ? `• + Vaga de garagem avulsa (${String(CFG.vaga.m2).replace(".", ",")} m²): ${brl2(r.vg)}` : null,
     `• Forma: ${banco ? "financiamento bancário (Caixa)" : "parcelado direto conosco, sem banco"}`,
     `• Valor: ${brl2(r.fin)}${r.tier ? ` (com ${r.tier}% de desconto)` : ""}`,
     `• Sinal: ${brl2(S.sin)}`,
@@ -175,7 +182,14 @@ function renderUnit() {
     <div style="grid-column:1/-1;background:none;border:0;padding:0"><span class="tag ${est ? "est" : "apt"}">${est ? "ESTÚDIO" : "APARTAMENTO · 2 QUARTOS"}</span></div>
     <div><small>Área</small><b>${m2(u.m2)}</b></div><div><small>Andar</small><b>${u.andar}º · Bloco ${u.bloco}</b></div><div><small>Entrega</small><b>${mesAno(entregaDe(u).y, entregaDe(u).m)}</b></div>
     <div class="price"><small>Valor de tabela</small><b>${brl2(u.preco)}</b></div></div>
-    ${u.vendida ? '<p class="soldnote">Esta unidade já foi vendida. Escolha outra disponível para simular.</p>' : ""}`;
+    ${u.vendida ? '<p class="soldnote">Esta unidade já foi vendida. Escolha outra disponível para simular.</p>'
+      : semGaragem(u) ? `<button type="button" class="vaga ${S.vaga ? "on" : ""}" id="bVaga" aria-pressed="${S.vaga}">
+          <span class="vsw" aria-hidden="true"><i></i></span>
+          <span class="vtx"><b>${S.vaga ? "Vaga de garagem adicionada" : "Adicionar vaga de garagem"}</b><small>Vaga avulsa de ${String(CFG.vaga.m2).replace(".", ",")} m² · sujeita à disponibilidade</small></span>
+          <span class="vpr">+ ${brl(CFG.vaga.preco)}</span></button>`
+      : '<p class="vnote">Vaga de garagem inclusa nesta unidade.</p>'}`;
+  const bv = $("#bVaga");
+  if (bv) bv.onclick = () => { S.vaga = !S.vaga; renderUnit(); setupRanges(true); render(); };
   ["#stPay"].forEach(s => $(s).style.opacity = u.vendida ? .35 : 1);
   ["#aWa", "#aPdf"].forEach(s => $(s).setAttribute("aria-disabled", u.vendida ? "true" : "false"));
 }
@@ -220,7 +234,7 @@ $$(".mode").forEach(b => b.onclick = () => {
 });
 // entrada: começa nos 20% exatos e depois anda de R$ 500 em R$ 500
 function snapEnt(v, min, max) { return v <= min + 250 ? min : Math.min(max, Math.round(v / 500) * 500); }
-$("#rEnt").oninput = e => { S.ent = snapEnt(+e.target.value, +e.target.min, +e.target.max); e.target.value = S.ent; S.entPct = S.ent / S.u.preco; const rS = $("#rSin"); rS.max = Math.max(CFG.sinalMin, S.ent); S.sin = clamp(S.sin, CFG.sinalMin, +rS.max); rS.value = S.sin; $("#lSin1").textContent = brl(+rS.max); render(); };
+$("#rEnt").oninput = e => { S.ent = snapEnt(+e.target.value, +e.target.min, +e.target.max); e.target.value = S.ent; S.entPct = S.ent / total(); const rS = $("#rSin"); rS.max = Math.max(CFG.sinalMin, S.ent); S.sin = clamp(S.sin, CFG.sinalMin, +rS.max); rS.value = S.sin; $("#lSin1").textContent = brl(+rS.max); render(); };
 $("#rSin").oninput = e => { S.sin = +e.target.value; render(); };
 $("#days").innerHTML = [5, 10, 15, 20, 25].map(d => `<button type="button" data-d="${d}" class="${d === S.dia ? "on" : ""}">dia ${d}</button>`).join("");
 $("#days").onclick = e => { const b = e.target.closest("[data-d]"); if (!b) return; S.dia = +b.dataset.d; $$("#days button").forEach(x => x.classList.toggle("on", x === b)); render(); };
@@ -236,7 +250,8 @@ function printPdf() {
     <h2>Condições</h2>
     <div class="grid">
       <div><small>Forma</small>${banco ? "Financiamento bancário" : "Parcelado direto conosco, sem banco"}</div>
-      <div><small>Valor de tabela</small>${brl2(r.p)}</div>
+      <div><small>Valor de tabela</small>${brl2(r.pu)}</div>
+      ${r.vg ? `<div><small>Vaga de garagem avulsa</small>${brl2(r.vg)}</div>` : ""}
       <div><small>Desconto</small>${r.tier}% (${brl2(r.save)})</div>
       <div><small>Valor com desconto</small><b>${brl2(r.fin)}</b></div>
       <div><small>Sinal no ato</small>${brl2(S.sin)}</div>
@@ -272,7 +287,7 @@ function resumo() {
     ? `Simulador · ${u.u} · Banco · entrada ${brl(S.ent)} (sinal ${brl(S.sin)} + ${parc}) · saldo Caixa ${brl2(r.saldoBanco)}`
     : `Simulador · ${u.u} · Direto · sinal ${brl(S.sin)} + ${parc} · total ${brl2(r.fin)}`;
   return {
-    entrada: txt, unidade: `${u.u} (${tipoDe(u)}, Bloco ${u.bloco}, ${u.andar}º andar)`, modalidade: banco ? "Financiamento bancário" : "Parcelado direto conosco, sem banco",
+    entrada: txt, unidade: `${u.u} (${tipoDe(u)}, Bloco ${u.bloco}, ${u.andar}º andar)${r.vg ? " + vaga avulsa" : ""}`, modalidade: banco ? "Financiamento bancário" : "Parcelado direto conosco, sem banco",
     valor: brl2(r.fin) + (r.tier ? ` (${r.tier}% desc.)` : ""), sinal: brl2(S.sin), entrada_total: banco ? brl2(S.ent) : "",
     parcelas: r.n ? `${r.n} × ${brl2(r.parc)} (dia ${S.dia})` : "", saldo: brl2(banco ? r.saldoBanco : r.parcelado),
   };

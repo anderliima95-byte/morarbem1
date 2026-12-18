@@ -144,6 +144,16 @@ fieldset{border:0}
 .ucard{margin-top:14px;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .ucard div{background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:var(--r-sm);padding:10px 12px}
 .ucard small,.out small{display:block;font-size:.66rem;letter-spacing:.1em;text-transform:uppercase;color:var(--mut);font-weight:800}
+.vaga{margin-top:10px;width:100%;display:flex;align-items:center;gap:12px;text-align:left;padding:12px 14px;border-radius:var(--r-sm);border:1px dashed rgba(227,201,149,.45);background:rgba(227,201,149,.05);cursor:pointer;transition:background .25s,border-color .25s}
+.vaga:hover{background:rgba(227,201,149,.1)}
+.vaga.on{border-style:solid;border-color:var(--gold);background:rgba(227,201,149,.12)}
+.vaga:focus-visible{outline:2px solid var(--gold-2);outline-offset:2px}
+.vsw{flex:none;width:38px;height:22px;border-radius:999px;background:rgba(255,255,255,.14);position:relative;transition:background .25s}
+.vsw i{position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:var(--txt);transition:transform .25s var(--ease)}
+.vaga.on .vsw{background:var(--gold)}.vaga.on .vsw i{transform:translateX(16px);background:var(--ink)}
+.vtx{flex:1;min-width:0}.vtx b{display:block;font-weight:800;font-size:.9rem}.vtx small{display:block;font-size:.74rem;color:var(--mut);margin-top:2px}
+.vpr{flex:none;font-family:var(--display);font-weight:800;color:var(--gold-2);font-size:.95rem}
+.vnote{margin-top:10px;font-size:.78rem;color:var(--mut)}
 .ucard b{display:block;font-family:var(--display);font-weight:700;letter-spacing:-.02em;font-size:1.02rem;margin-top:3px}
 .ucard .price{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;background:rgba(201,164,106,.1);border-color:rgba(201,164,106,.35)}
 .ucard .price b{font-size:1.4rem;color:var(--gold-2)}
@@ -400,7 +410,7 @@ body.modal-open .fab{visibility:hidden;pointer-events:none}
         <button class="btn btn-gold" id="aPdf" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>Salvar proposta em PDF</button>
         <button class="btn btn-gh" type="button" id="aCaixa">Simular a parcela do banco (Caixa)</button>
       </div>
-      <p class="fine">Simulação ilustrativa, sem valor de contrato e sem reserva da unidade. Preços da tabela de novembro/2026, sujeitos à confirmação de disponibilidade. Parcelas sem juros na fase de obra; o saldo pode ser corrigido pelo INCC conforme o contrato. Financiamento sujeito à análise e aprovação da Caixa. Desconto progressivo sobre o valor do imóvel, conforme o sinal pago na assinatura: até R$ 20 mil 0%; R$ 21 a 40 mil 1%; R$ 41 a 60 mil 2%; R$ 61 a 80 mil 3%; R$ 81 a 100 mil 4%; R$ 101 mil ou mais 5%. Condição especial para as primeiras 20 unidades, sujeita à disponibilidade das unidades.</p>
+      <p class="fine">Simulação ilustrativa, sem valor de contrato e sem reserva da unidade. Preços da tabela de dezembro/2026, sujeitos à confirmação de disponibilidade. Parcelas sem juros na fase de obra; o saldo pode ser corrigido pelo INCC conforme o contrato. Financiamento sujeito à análise e aprovação da Caixa. Vaga de garagem avulsa (13,5 m², R$ 40.000) opcional para os estúdios, sem desconto e sujeita à disponibilidade. Desconto progressivo sobre o valor do imóvel, conforme o sinal pago na assinatura: até R$ 20 mil 0%; R$ 21 a 40 mil 1%; R$ 41 a 60 mil 2%; R$ 61 a 80 mil 3%; R$ 81 a 100 mil 4%; R$ 101 mil ou mais 5%. Condição especial para as primeiras 20 unidades, sujeita à disponibilidade das unidades.</p>
       <div class="broker"><img src="../img/perfil.jpg" alt=""><div><b>Anderson Lima</b><span>Corretor de Imóveis · CRECI 13.950 · (93) 98130-7082</span></div></div>
     </div>
   </aside>
